@@ -106,7 +106,28 @@ function App() {
   )
       ? (routeSegment as WorkspaceView)
       : 'dashboard'
+  const [visitorCount, setVisitorCount] = useState<string | null>(null);
 
+  useEffect(() => {
+    const fetchVisitorCount = async () => {
+      try {
+        const response = await fetch(
+            "https://roshanpatil.goatcounter.com/counter/TOTAL.json"
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch visitor count");
+        }
+
+        const data: { count: string } = await response.json();
+        setVisitorCount(data.count);
+      } catch (error) {
+        console.error("Visitor count error:", error);
+      }
+    };
+
+    fetchVisitorCount();
+  }, []);
   useEffect(() => {
     if (location.pathname === '/') {
       navigate('/dashboard', { replace: true })
@@ -1820,6 +1841,9 @@ function App() {
             <footer className="page-footer">
               <span>DevOpsHub</span>
               <span>Incident management for engineering teams</span>
+              <span>
+    Visitors: {visitorCount ?? "—"}
+  </span>
             </footer>
           </section>
         </main>
