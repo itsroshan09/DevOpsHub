@@ -13,13 +13,16 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final long expirationSeconds;
     private final SecureRandom secureRandom = new SecureRandom();
+    private static final Logger log =
+            LoggerFactory.getLogger(RefreshTokenService.class);
 
     public RefreshTokenService(
             RefreshTokenRepository refreshTokenRepository,
@@ -60,7 +63,7 @@ public class RefreshTokenService {
     @Transactional
     public RotationResult rotate(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) {
-            System.out.println(
+            log.debug(
                     "Refresh diagnostic: cookie token is missing or blank"
             );
             throw new InvalidRefreshTokenException();
@@ -72,7 +75,7 @@ public class RefreshTokenService {
                 refreshTokenRepository.findByTokenHashForUpdate(tokenHash);
 
         if (optionalToken.isEmpty()) {
-            System.out.println(
+            log.debug(
                     "Refresh diagnostic: token hash did not match a database record"
             );
             throw new InvalidRefreshTokenException();
@@ -81,12 +84,12 @@ public class RefreshTokenService {
         RefreshToken current = optionalToken.get();
 
         if (current.isExpired()) {
-            System.out.println("Refresh diagnostic: matching token is expired");
+            log.debug("Refresh diagnostic: matching token is expired");
             throw new InvalidRefreshTokenException();
         }
 
         if (current.isRevoked()) {
-            System.out.println("Refresh diagnostic: matching token is revoked");
+            log.debug("Refresh diagnostic: matching token is revoked");
             throw new InvalidRefreshTokenException();
         }
 
@@ -95,7 +98,7 @@ public class RefreshTokenService {
 
         String replacement = create(user);
 
-        System.out.println(
+        log.debug(
                 "Refresh diagnostic: token accepted and rotation completed"
         );
 

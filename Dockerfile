@@ -1,3 +1,4 @@
+
 # Build stage
 FROM maven:3.9-eclipse-temurin-21 AS build
 
@@ -11,7 +12,7 @@ RUN chmod +x mvnw
 
 COPY src/ src/
 
-RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests package
+RUN ./mvnw --batch-mode --no-transfer-progress clean package -DskipTests
 
 # Runtime stage
 FROM eclipse-temurin:21-jre
