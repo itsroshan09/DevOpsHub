@@ -1,98 +1,424 @@
 # DevOpsHub
 
-DevOpsHub is an engineering incident management platform designed to centralize incident reporting, assignment, investigation updates, and resolution history.
+<p align="center">
+  <strong>An Engineering Incident Management Platform</strong>
+  <br />
+  Centralize incident reporting, ownership, investigation, and resolution in one place.
+</p>
 
-The project is being developed incrementally as a modular monolith, with a Java backend and PostgreSQL database.
+<p align="center">
+  <a href="https://devopshub-seven.vercel.app">Live Application</a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/itsroshan09/DevOpsHub">GitHub Repository</a>
+</p>
 
-## Current Status
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.0.8-6DB33F?logo=springboot" alt="Spring Boot" />
+  <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven" alt="Maven" />
+  <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions" alt="GitHub Actions" />
+</p>
 
-The backend includes authentication, role-based authorization, a software service registry, incident management, investigation updates, audit-event support, and dashboard summary statistics. The latest verified local test run passed 106 tests with zero failures or errors. Run the full verification command again to confirm the current state after any changes.
+---
+
+## Overview
+
+DevOpsHub is a full-stack engineering incident management platform built to help software teams manage technical incidents through a centralized application.
+
+In many engineering teams, incident information gets scattered across chat messages, emails, and spreadsheets. This makes it difficult to track ownership, understand investigation progress, and maintain a reliable history of important decisions.
+
+DevOpsHub addresses this problem by providing a centralized workflow for reporting, assigning, investigating, tracking, and resolving incidents.
+
+The application is built as a **modular monolith** using Java and Spring Boot, with PostgreSQL for persistence and React with TypeScript for the frontend.
+
+> **Project scope:** DevOpsHub is an incident management platform. It does not automatically detect production outages or repair infrastructure.
+
+## Project Quality & Verification
+
+DevOpsHub is tested through automated backend and frontend test suites, with production deployment verified.
+
+| Quality Check | Verified Result |
+|---|---:|
+| Backend automated tests | 155 passed |
+| Frontend automated tests | 22 passed |
+| Total automated tests | **177 passed** |
+| Frontend linting | Passed |
+| Frontend production build | Passed |
+| GitHub Actions CI | Passed |
+| Production deployment | Live |
+
+**Verification:** Backend tests were run using Maven, while frontend tests, linting, and production builds were verified using the frontend npm scripts.
+
+## Live Demo
+
+**Application:** [https://devopshub-seven.vercel.app](https://devopshub-seven.vercel.app)
+
+**Backend API:** [https://devopshub-api-agwn.onrender.com](https://devopshub-api-agwn.onrender.com)
+
+**Source Code:** [https://github.com/itsroshan09/DevOpsHub](https://github.com/itsroshan09/DevOpsHub)
+
+### Demo Account
+
+A dedicated read-only demo account is intended for visitors who want to explore the application without modifying data.
+
+| Field    | Value                            |
+| -------- | -------------------------------- |
+| Role     | VIEWER                           |
+| Email    | `<ADD_PUBLIC_DEMO_VIEWER_EMAIL>` |
+| Password | `<ADD_PUBLIC_DEMO_PASSWORD>`     |
+
+The demo credentials should belong to a dedicated account created specifically for public access. Do not publish personal account credentials or credentials that grant administrative access.
+
+**Note:** The backend is hosted on Render's free tier and may take some time to respond after a period of inactivity.
+
+## Key Features
+
+### Incident Management
+
+- Create and track engineering incidents.
+- View incident details and current status.
+- Update incident information and severity.
+- Assign incidents to responsible users.
+- Resolve incidents and support permitted reopening.
+- Track incidents using severity and status classifications.
+
+### Incident Investigation
+
+- Add investigation updates to incidents.
+- Maintain a history of incident activity.
+- Track progress and investigation information.
+- Preserve accountability through recorded actions.
+
+### Authentication and Authorization
+
+- User registration and login.
+- JWT-based authentication.
+- Role-based access control.
+- Three application roles:
+    - `ADMIN`
+    - `RESPONDER`
+    - `VIEWER`
+- Backend-enforced authorization.
+- Secure password hashing.
+- Refresh-token authentication using secure HTTP-only cookies.
+
+### Software Service Registry
+
+- Maintain a registry of software services.
+- Associate incidents with the relevant service.
+- Retrieve service information through REST APIs.
+
+### Audit and Activity Tracking
+
+- Record important application activities.
+- Associate audit events with their actors.
+- Maintain incident-related activity history.
+- Support accountability and traceability.
+
+### Dashboard
+
+- View incident summary statistics.
+- Get an overview of incident management activity.
+
+### API and Data Management
+
+- RESTful API architecture.
+- Request validation.
+- Centralized exception handling.
+- PostgreSQL persistence through Spring Data JPA and Hibernate.
+- Version-controlled database migrations using Flyway.
+- Filtering and pagination support.
+
 ## Technology Stack
 
-- Java 21
-- Spring Boot 4.0.8
-- Maven
-- Spring MVC
-- Spring Data JPA and Hibernate
-- PostgreSQL
-- Flyway database migrations
-- Spring Security
-- JSON Web Tokens (JWT)
-- Jakarta Bean Validation
-- JUnit and Spring Boot testing support
+### Backend
+
+| Technology              | Purpose                          |
+| ----------------------- | -------------------------------- |
+| Java 21                 | Primary programming language     |
+| Spring Boot 4.0.8       | Backend application framework    |
+| Spring MVC              | REST API development             |
+| Spring Data JPA         | Database access and persistence  |
+| Hibernate               | ORM implementation               |
+| Spring Security         | Authentication and authorization |
+| JWT                     | Token-based authentication       |
+| Jakarta Bean Validation | Request validation               |
+| Maven                   | Dependency and build management  |
+| Flyway                  | Database schema migrations       |
+| PostgreSQL              | Relational database              |
+
+### Frontend
+
+| Technology   | Purpose                                |
+| ------------ | -------------------------------------- |
+| React 19     | User interface                         |
+| TypeScript 6 | Type-safe frontend development         |
+| Vite         | Frontend development and build tooling |
+
+### Testing and DevOps
+
+| Technology       | Purpose                         |
+| ---------------- | ------------------------------- |
+| JUnit 5          | Backend testing                 |
+| Mockito          | Unit testing and mocking        |
+| Spring Boot Test | Integration testing             |
+| Vitest           | Frontend testing                |
+| GitHub Actions   | Continuous integration          |
+| Docker           | Application containerization    |
+| Docker Compose   | Local application orchestration |
+| Render           | Backend deployment              |
+| Neon             | Managed PostgreSQL database     |
+| Vercel           | Frontend deployment             |
 
 ## Architecture
 
-The application follows a feature-oriented package structure:
+DevOpsHub follows a **modular monolithic architecture**.
 
-- `auth` — registration and login
-- `user` — user model and response representation
-- `security` — JWT processing, password configuration, and authorization rules
-- `service` — software service registry
-- `incident` — incident API and business logic
-- `audit` — audit-event persistence
-- `common` — shared exception handling
+The backend is maintained as a single deployable Spring Boot application, organized into feature-oriented packages. This keeps related functionality together while maintaining clear boundaries between responsibilities.
 
-The application entry point is `DevopshubApplication`.
+```text
+DevOpsHub/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/com/roshan/devopshub/
+│   │   │   ├── auth/
+│   │   │   ├── user/
+│   │   │   ├── security/
+│   │   │   ├── service/
+│   │   │   ├── incident/
+│   │   │   ├── audit/
+│   │   │   ├── dashboard/
+│   │   │   ├── common/
+│   │   │   └── DevopshubApplication.java
+│   │   │
+│   │   └── resources/
+│   │       ├── db/migration/
+│   │       └── application.properties
+│   │
+│   └── test/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── .github/
+│   └── workflows/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── pom.xml
+└── README.md
+```
 
-## Prerequisites
+### Backend Module Responsibilities
 
-Install:
+| Module      | Responsibility                                             |
+| ----------- | ---------------------------------------------------------- |
+| `auth`      | Registration and authentication                            |
+| `user`      | User management and user representations                   |
+| `security`  | JWT processing, password configuration, and security rules |
+| `service`   | Software service registry                                  |
+| `incident`  | Incident lifecycle and investigation workflows             |
+| `audit`     | Audit-event persistence and activity tracking              |
+| `dashboard` | Dashboard summary statistics                               |
+| `common`    | Shared exceptions and application-wide components          |
+
+### High-Level Architecture
+
+```mermaid
+flowchart TD
+    A[React + TypeScript Frontend] --> B[Vercel]
+    B --> C[Backend API - Render]
+    C --> D[Spring Security]
+    D --> E[Spring Boot Application]
+    E --> F[Feature Modules]
+    F --> G[Spring Data JPA / Hibernate]
+    G --> H[(PostgreSQL - Neon)]
+    E --> I[Flyway Migrations]
+```
+
+The production deployment uses Vercel for the frontend, Render for the backend API, and Neon for PostgreSQL.
+
+The frontend communicates with the backend through an `/api` proxy configured in Vercel.
+
+## Incident Lifecycle
+
+DevOpsHub uses the following incident statuses:
+
+| Status        | Description                        |
+| ------------- | ---------------------------------- |
+| `OPEN`        | Incident has been reported         |
+| `IN_PROGRESS` | Incident investigation is underway |
+| `RESOLVED`    | Incident has been resolved         |
+
+Incident severity levels:
+
+| Severity   | Description                              |
+| ---------- | ---------------------------------------- |
+| `LOW`      | Minor impact                             |
+| `MEDIUM`   | Moderate impact                          |
+| `HIGH`     | Significant impact                       |
+| `CRITICAL` | Severe impact requiring urgent attention |
+
+The backend enforces valid status transitions rather than allowing arbitrary status changes.
+
+## API Overview
+
+The backend exposes REST endpoints for authentication, users, services, incidents, dashboard information, and activity tracking.
+
+Some important API routes include:
+
+| Method | Endpoint                          | Purpose                         |
+| ------ | --------------------------------- | ------------------------------- |
+| POST   | `/api/auth/register`              | Register a user                 |
+| POST   | `/api/auth/login`                 | Authenticate a user             |
+| POST   | `/api/auth/refresh`               | Refresh authentication          |
+| POST   | `/api/auth/logout`                | Log out                         |
+| GET    | `/api/users/me`                   | Retrieve the authenticated user |
+| POST   | `/api/services`                   | Create a software service       |
+| GET    | `/api/services`                   | Retrieve services               |
+| GET    | `/api/services/{id}`              | Retrieve a service              |
+| POST   | `/api/incidents`                  | Create an incident              |
+| GET    | `/api/incidents`                  | Retrieve incidents              |
+| GET    | `/api/incidents/{id}`             | Retrieve incident details       |
+| PATCH  | `/api/incidents/{id}`             | Update an incident              |
+| PUT    | `/api/incidents/{id}/assignee`    | Assign an incident              |
+| POST   | `/api/incidents/{id}/updates`     | Add an investigation update     |
+| POST   | `/api/incidents/{id}/transitions` | Change incident status          |
+| GET    | `/api/incidents/{id}/history`     | Retrieve incident history       |
+| GET    | `/api/dashboard/summary`          | Retrieve dashboard statistics   |
+
+Authentication and authorization requirements depend on the endpoint and the caller's role.
+
+## Database Design
+
+PostgreSQL is used as the primary relational database.
+
+The core domain includes:
+
+- **User** — application users and their roles.
+- **Service** — registered software services.
+- **Incident** — incident details, severity, status, and ownership.
+- **IncidentUpdate** — investigation updates.
+- **AuditEvent** — records of important application activities.
+
+Spring Data JPA and Hibernate handle object-relational mapping and persistence.
+
+Flyway manages database schema changes through versioned SQL migrations.
+
+**Migration location:**
+
+```text
+src/main/resources/db/migration/
+```
+
+Existing migrations should not be modified after they have been applied to a shared database. New schema changes should be introduced through new versioned migrations.
+
+## Getting Started
+
+You can run DevOpsHub locally using Docker Compose or run the backend directly.
+
+### Prerequisites
+
+Install the following:
 
 - JDK 21
 - Git
 - Docker Desktop with Docker Compose support
+- Node.js and npm (for frontend development)
 
-Maven is provided through the Maven Wrapper, so a separate Maven installation is not required.
+A separate Maven installation is not required because the repository includes the Maven Wrapper.
 
-## Configuration
+### 1. Clone the Repository
 
-The application reads the following environment variables:
+```bash
+git clone https://github.com/itsroshan09/DevOpsHub.git
+cd DevOpsHub
+```
 
-| Variable | Purpose |
-|---|---|
-| `DB_URL` | JDBC URL for PostgreSQL |
-| `DB_USERNAME` | PostgreSQL username |
-| `DB_PASSWORD` | PostgreSQL password |
-| `JWT_SECRET` | Secret used for JWT signing |
-When running the application directly on your host machine, use `jdbc:postgresql://localhost:5433/devopshub` for `DB_URL` while PostgreSQL is running through the supplied Compose configuration. The Compose application service uses `jdbc:postgresql://postgres:5432/devopshub` internally; do not override it with the host-side URL when starting the stack through Compose.
+### 2. Configure Environment Variables
 
-## Start the Application with Docker Compose
+The backend requires the following environment variables:
 
-In PowerShell, from the project root, configure the required environment variables in your current session. Use your own local database password and a strong, randomly generated Base64 JWT secret.
+| Variable      | Description                    |
+| ------------- | ------------------------------ |
+| `DB_URL`      | PostgreSQL JDBC connection URL |
+| `DB_USERNAME` | PostgreSQL username            |
+| `DB_PASSWORD` | PostgreSQL password            |
+| `JWT_SECRET`  | Secret used for JWT signing    |
+
+Use your own local database credentials and a cryptographically strong JWT signing secret. Never commit secrets to Git.
+
+### 3. Run with Docker Compose
+
+The recommended way to start the complete backend and PostgreSQL stack locally is Docker Compose.
+
+In PowerShell, from the project root:
 
 ```powershell
 $env:DB_PASSWORD = "your-local-database-password"
 
 $bytes = New-Object byte[] 32
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+
 try {
     $rng.GetBytes($bytes)
     $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
-} finally {
+}
+finally {
     $rng.Dispose()
 }
 
 docker compose up -d --build
+```
+
+Check the running containers:
+
+```powershell
 docker compose ps
+```
+
+View backend logs:
+
+```powershell
 docker compose logs --tail 100 app
 ```
 
-Compose builds the application image and starts the backend and PostgreSQL. The backend waits for PostgreSQL's health check before starting.
+The Compose configuration starts PostgreSQL and the backend application. The backend waits for the database health check before starting.
 
-The API is published on `127.0.0.1:8080`, and PostgreSQL is published on `127.0.0.1:5433`. Flyway applies pending database migrations at application startup.
+Flyway automatically applies pending migrations when the application starts.
 
-To stop the containers, run:
+The local endpoints are:
 
-```powershell
-docker compose down
+| Component   | Address                                        |
+| ----------- | ---------------------------------------------- |
+| Backend API | [http://localhost:8080](http://localhost:8080) |
+| PostgreSQL  | localhost:5433                                 |
+
+The API is bound to `127.0.0.1:8080` and PostgreSQL to `127.0.0.1:5433` on the host.
+
+**Important:** When running the application directly on your host machine, use:
+
+```text
+jdbc:postgresql://localhost:5433/devopshub
 ```
 
-This preserves the database volume. To remove the database volume as well, use `docker compose down -v` only when you intentionally want to delete the local database data.
+When running through Docker Compose, the backend connects to PostgreSQL using the internal Docker service address:
 
-## Run the Backend
+```text
+jdbc:postgresql://postgres:5432/devopshub
+```
 
-Configure the database and JWT environment variables in the same PowerShell session:
+Do not replace the Compose database URL with the host-side URL when running the complete Compose stack.
+
+### 4. Run the Backend Without Docker Compose
+
+If PostgreSQL is already running and accessible, configure the environment variables in PowerShell:
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5433/devopshub"
@@ -101,66 +427,171 @@ $env:DB_PASSWORD = "your-local-database-password"
 $env:JWT_SECRET = "your-local-jwt-signing-secret"
 ```
 
-Use a cryptographically strong JWT signing secret compatible with the application's JWT configuration.
-
-Then start the application:
+Start Spring Boot:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Flyway is enabled and applies pending migrations at application startup. Hibernate is configured to validate the schema rather than create or update it automatically.
+Hibernate validates the database schema, while Flyway applies pending migrations.
 
-## Run Tests
+### 5. Run the Frontend
 
-Run the full build and test verification from PowerShell:
+Open a separate terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend development server is managed by Vite.
+
+### 6. Stop Docker Compose
+
+```powershell
+docker compose down
+```
+
+This stops and removes the containers while preserving the PostgreSQL volume.
+
+To remove the local database volume as well:
+
+```powershell
+docker compose down -v
+```
+
+**Warning:** The `-v` option deletes the local database volume and its data. Use it only when you intentionally want to remove that data.
+
+## Testing
+
+Testing is an important part of the project.
+
+### Backend Tests
+
+The backend uses:
+
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Database-backed integration testing
+
+Run the complete Maven verification:
 
 ```powershell
 .\mvnw.cmd --batch-mode --no-transfer-progress clean verify
 ```
 
-The command compiles the project, runs the automated tests, and verifies the Maven build. GitHub Actions runs the equivalent Maven Wrapper command with Java 21 and PostgreSQL 18.
+This command cleans the previous build, compiles the application, runs the tests, and verifies the Maven build.
 
-## API Controllers
+### Frontend Tests
 
-The current REST controllers are:
+Run:
 
-- `AuthController`
-- `ServiceController`
-- `IncidentController`
+```powershell
+cd frontend
+npm test
+```
 
-The available routes and permissions are defined by the implementation. Consult the controller classes and `SecurityConfig` for the current API behavior.
+Run linting:
 
-Authentication endpoints include registration and login. Protected endpoints use JWT bearer authentication.
+```powershell
+npm run lint
+```
 
-## Database Migrations
+Create a production frontend build:
 
-Flyway migrations are stored in `src/main/resources/db/migration`:
+```powershell
+npm run build
+```
 
-- `V1__initial_schema.sql`
-- `V2__create_incident_updates.sql`
-- `V3__create_audit_events.sql`
-- `V4__create_users.sql`
-- `V5__add_incident_assignee.sql`
-- `V6__add_user_password_hash.sql`
-- `V7__create_services.sql`
-- `V8__add_audit_event_actor.sql`
+### Latest Verified Test Results
 
-Do not edit an already-applied migration to change an existing database. Add a new versioned migration for future schema changes.
+| Test Suite                |           Result |
+| ------------------------- | ---------------: |
+| Backend                   | 155 tests passed |
+| Frontend                  |  22 tests passed |
+| Frontend lint             |           Passed |
+| Frontend production build |           Passed |
 
-## Planned Work
+These results reflect the latest reported successful verification. Run the commands above again to verify the current repository state after future changes.
 
-The broader project plan includes completing and verifying incident workflows, authorization rules, investigation history, dashboard statistics, filtering and pagination, API documentation, continuous integration, containerized execution, and a React/TypeScript frontend.
+## Continuous Integration
 
-These are roadmap items, not claims that every capability is currently implemented.
+GitHub Actions is configured to build and test the backend automatically.
 
-## Security Notes
+The CI workflow uses Java 21 and PostgreSQL 18 and runs the Maven verification process.
 
-- Passwords must not be stored in plaintext.
-- Do not commit secrets or real credentials.
-- Protected API requests require valid authentication and appropriate authorization.
-- Keep important business changes and corresponding audit records transactionally consistent.
+This helps detect build failures and test regressions before changes are integrated into the main branch.
+
+## Security Considerations
+
+Security is enforced at the backend rather than relying only on frontend restrictions.
+
+The application includes:
+
+- Password hashing instead of plaintext password storage.
+- JWT-based authentication.
+- Refresh-token handling through secure HTTP-only cookies.
+- Role-based authorization.
+- Server-side request validation.
+- Protected API endpoints.
+- Environment-based configuration for secrets and database credentials.
+
+Never commit:
+
+- Database passwords.
+- JWT signing secrets.
+- Production access tokens.
+- Private environment files.
+- Personal account credentials.
+
+## Future Improvements
+
+Potential areas for further development include:
+
+- Additional automated integration and end-to-end test coverage.
+- Improved operational observability and monitoring.
+- More comprehensive API documentation.
+- Enhanced frontend usability and reporting.
+- Additional incident analytics and reporting capabilities.
+
+These are potential improvements, not claims that they are already implemented.
+
+## Engineering Decisions
+
+A few important design decisions shaped this project:
+
+**Modular monolith instead of microservices**
+
+A modular monolith keeps deployment and development manageable while maintaining feature boundaries. It avoids introducing distributed-system complexity before it is necessary.
+
+**Spring Data JPA and Hibernate**
+
+The persistence layer uses ORM-based entity mapping and repositories, while database migrations remain explicitly controlled through Flyway.
+
+**Backend-enforced authorization**
+
+The backend determines whether an authenticated user can perform an operation. Hiding a frontend control alone is not considered authorization.
+
+**Flyway-managed schema**
+
+Database changes are version-controlled and reproducible instead of relying on automatic Hibernate schema updates.
+
+**Transactional business operations**
+
+Important business changes and their corresponding audit records are designed to remain consistent within transactions.
+
+## Contributing
+
+This is an actively developed portfolio project. Suggestions, bug reports, and constructive feedback are welcome.
+
+If you find an issue, please open a GitHub issue with the relevant details.
 
 ## License
 
-No project license has been specified yet.
+No open-source license has been specified for this project yet. All rights are reserved by the repository owner unless a license is added.
+
+---
+
+<p align="center">   <strong>DevOpsHub</strong>   <br />   Built with Java, Spring Boot, PostgreSQL, React, and TypeScript.   <br />   <a href="[https://github.com/itsroshan09/DevOpsHub](https://github.com/itsroshan09/DevOpsHub)">View the source code on GitHub</a> </p>
