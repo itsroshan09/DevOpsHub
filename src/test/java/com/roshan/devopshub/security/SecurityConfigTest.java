@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.ObjectMapper;
-
+import com.roshan.devopshub.audit.ActivityService;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,6 +75,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private com.roshan.devopshub.dashboard.DashboardService dashboardService;
+
+    @MockitoBean
+    private ActivityService activityService;
 
     @Test
     void protectedEndpointShouldReturn401WithoutToken() throws Exception {
@@ -274,7 +277,10 @@ class SecurityConfigTest {
         when(user.getRole()).thenReturn(databaseRole);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     }
-
+    private void stubEmptyActivityPage() {
+        when(activityService.getActivity(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+    }
     private void stubEmptyIncidentPage() {
         when(incidentService.getIncidents(
                 any(),
@@ -1004,4 +1010,60 @@ class SecurityConfigTest {
 
         verifyNoInteractions(authService);
     }
+
+
+    @Test
+    void activityEndpointShouldReturn401WithoutToken() throws Exception {
+
+        mockMvc.perform(get("/api/activity"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(activityService);
+    }
+
+    @Test
+    void adminShouldBeAllowedToReadActivity() throws Exception {
+
+        String token = "activity-admin-token";
+
+        mockAuthenticatedUser(501L, UserRole.ADMIN, token);
+        stubEmptyActivityPage();
+
+        mockMvc.perform(get("/api/activity")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        verify(activityService).getActivity(any(Pageable.class));
+    }
+
+    @Test
+    void responderShouldBeAllowedToReadActivity() throws Exception {
+
+        String token = "activity-responder-token";
+
+        mockAuthenticatedUser(502L, UserRole.RESPONDER, token);
+        stubEmptyActivityPage();
+
+        mockMvc.perform(get("/api/activity")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        verify(activityService).getActivity(any(Pageable.class));
+    }
+
+    @Test
+    void viewerShouldBeAllowedToReadActivity() throws Exception {
+
+        String token = "activity-viewer-token";
+
+        mockAuthenticatedUser(503L, UserRole.VIEWER, token);
+        stubEmptyActivityPage();
+
+        mockMvc.perform(get("/api/activity")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
+        verify(activityService).getActivity(any(Pageable.class));
+    }
+
 }

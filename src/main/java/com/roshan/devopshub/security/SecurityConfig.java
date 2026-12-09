@@ -140,6 +140,10 @@ public class SecurityConfig {
                                         "/api/auth/csrf"
                                 ).
                                 permitAll()
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/activity"
+                                ).hasAnyRole("ADMIN", "RESPONDER", "VIEWER")
                         .anyRequest().authenticated()
                 )
 

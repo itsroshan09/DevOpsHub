@@ -35,7 +35,22 @@ export interface IncidentUpdate {
     message: string
     createdAt: string
 }
+export interface ActivityEvent {
+    id: number
+    incidentId: number
+    incidentTitle: string
+    type: string
+    details: string
+    createdAt: string
+}
 
+export interface ActivityPage {
+    content: ActivityEvent[]
+    page: number
+    size: number
+    totalElements: number
+    totalPages: number
+}
 export interface IncidentHistoryItem {
     type: string
     details: string
@@ -369,7 +384,19 @@ export function addIncidentUpdate(
         },
     )
 }
+export function getActivity(
+    page = 0,
+    size = 20,
+): Promise<ActivityPage> {
+    const params = new URLSearchParams({
+        page: String(page),
+        size: String(size),
+    })
 
+    return request<ActivityPage>(
+        `/activity?${params.toString()}`,
+    )
+}
 export function getIncidentHistory(
     incidentId: number,
 ): Promise<IncidentHistoryItem[]> {

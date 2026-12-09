@@ -28,6 +28,8 @@ import {
   type IncidentSeverity,
   type Service,
   refreshSession, logout,
+  getActivity,
+  type ActivityEvent,
 } from './api/devopsHubApi'
 
 function formatStatus(status: Incident['status']): string {
@@ -85,6 +87,11 @@ function App() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const [activityEvents, setActivityEvents] = useState<ActivityEvent[]>([])
+  const [activityLoading, setActivityLoading] = useState(false)
+  const [activityError, setActivityError] = useState<string | null>(null)
+  const [activityPageNumber, setActivityPageNumber] = useState(0)
+  const [activityTotalPages, setActivityTotalPages] = useState(0)
   const validViews: WorkspaceView[] = [
     'dashboard',
     'incidents',
@@ -579,6 +586,7 @@ function App() {
       }
     }
 
+
     void loadDashboard()
 
     return () => {
@@ -586,6 +594,53 @@ function App() {
     }
   }, [token, currentPage, searchTerm])
 
+  useEffect(() => {
+    if (!token || activeView !== 'activity') {
+      return
+    }
+
+    let active = true
+
+    async function loadActivity() {
+      setActivityLoading(true)
+      setActivityError(null)
+
+      try {
+        const result = await getActivity(activityPageNumber, 20)
+
+        if (active) {
+          setActivityEvents(result.content)
+          setActivityTotalPages(result.totalPages)
+        }
+      } catch (err) {
+        if (active) {
+          const message =
+              err instanceof Error
+                  ? err.message
+                  : 'Unable to load incident activity.'
+
+          setActivityError(message)
+
+          if (
+              message.toLowerCase().includes('session is missing or expired')
+          ) {
+            clearAccessToken()
+            setToken(null)
+          }
+        }
+      } finally {
+        if (active) {
+          setActivityLoading(false)
+        }
+      }
+    }
+
+    void loadActivity()
+
+    return () => {
+      active = false
+    }
+  }, [token, activeView, activityPageNumber])
   async function loadAssignableUsers() {
     setAssigneesLoading(true)
     setAssignmentError(null)
@@ -1334,19 +1389,93 @@ function App() {
                     <div>
                       <h2>Incident activity</h2>
                       <p>
-                        Investigation updates and history are available from
-                        individual incident details.
+                        A chronological feed of recorded incident events.
                       </p>
                     </div>
                   </div>
 
-                  <button
-                      className="secondary-button"
-                      type="button"
-                      onClick={() => navigate('/incidents')}
-                  >
-                    Browse incidents →
-                  </button>
+                  {activityLoading ? (
+                      <p role="status">Loading incident activity...</p>
+                  ) : activityError ? (
+                      <p className="activity-error" role="alert">
+                        {activityError}
+                      </p>
+                  ) : activityEvents.length === 0 ? (
+                      <div className="activity-empty">
+                        <h3>No activity recorded yet</h3>
+                        <p>
+                          Incident creation, assignments, status changes and
+                          investigation updates will appear here.
+                        </p>
+                        <button
+                            className="secondary-button"
+                            type="button"
+                            onClick={() => navigate('/incidents')}
+                        >
+                          Browse incidents
+                        </button>
+                      </div>
+                  ) : (
+                      <>
+                        <ol className="activity-list">
+                          {activityEvents.map((event) => (
+                              <li className="activity-item" key={event.id}>
+                                <div className="activity-item-heading">
+                                  <div>
+                                    <strong>
+                                      {formatHistoryType(event.type)}
+                                    </strong>
+                                    <p className="activity-incident">
+                                      {formatIncidentId(event.incidentId)} ·{' '}
+                                      {event.incidentTitle}
+                                    </p>
+                                  </div>
+
+                                  <time dateTime={event.createdAt}>
+                                    {new Date(event.createdAt).toLocaleString()}
+                                  </time>
+                                </div>
+
+                                <p className="activity-details">
+                                  {event.details}
+                                </p>
+                              </li>
+                          ))}
+                        </ol>
+
+                        <div className="activity-pagination">
+                          <button
+                              className="pagination-button"
+                              type="button"
+                              disabled={activityPageNumber === 0 || activityLoading}
+                              onClick={() =>
+                                  setActivityPageNumber((page) => Math.max(0, page - 1))
+                              }
+                          >
+                            Previous
+                          </button>
+
+                          <span>
+                        Page {activityPageNumber + 1} of{' '}
+                            {activityTotalPages}
+                      </span>
+
+                          <button
+                              className="pagination-button"
+                              type="button"
+                              disabled={
+                                  activityPageNumber + 1 >= activityTotalPages ||
+                                  activityLoading
+                              }
+                              onClick={() =>
+                                  setActivityPageNumber((page) => page + 1)
+                              }
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </>
+                  )}
                 </section>
             ) : (
                 <>

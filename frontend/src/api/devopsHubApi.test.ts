@@ -25,6 +25,7 @@ import {
     logout,
     refreshSession,
     saveAccessToken,
+    getActivity,
     transitionIncident,
 } from './devopsHubApi'
 
@@ -393,6 +394,66 @@ describe('DevOpsHub API client', () => {
             expect(lastRequest().url).toBe(
                 '/api/incidents/42/history',
             )
+        })
+    })
+
+    describe('activity feed', () => {
+        it('retrieves activity using default pagination', async () => {
+            const activityPage = {
+                content: [],
+                page: 0,
+                size: 20,
+                totalElements: 0,
+                totalPages: 0,
+            }
+
+            fetchMock.mockResolvedValue(
+                jsonResponse(activityPage),
+            )
+
+            await expect(
+                getActivity(),
+            ).resolves.toEqual(activityPage)
+
+            expect(lastRequest().url).toBe(
+                '/api/activity?page=0&size=20',
+            )
+        })
+
+        it('retrieves activity using custom pagination', async () => {
+            const activityPage = {
+                content: [
+                    {
+                        id: 101,
+                        incidentId: 42,
+                        incidentTitle: 'Payment API outage',
+                        type: 'INCIDENT_CREATED',
+                        details: 'Incident created',
+                        createdAt: '2026-12-10T10:00:00Z',
+                    },
+                ],
+                page: 2,
+                size: 10,
+                totalElements: 25,
+                totalPages: 3,
+            }
+
+            fetchMock.mockResolvedValue(
+                jsonResponse(activityPage),
+            )
+
+            await expect(
+                getActivity(2, 10),
+            ).resolves.toEqual(activityPage)
+
+            const url = new URL(
+                lastRequest().url,
+                'http://localhost',
+            )
+
+            expect(url.pathname).toBe('/api/activity')
+            expect(url.searchParams.get('page')).toBe('2')
+            expect(url.searchParams.get('size')).toBe('10')
         })
     })
 
