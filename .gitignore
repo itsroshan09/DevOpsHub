@@ -40,3 +40,4 @@ build/
 # Local database backups
 /devopshub-before-reset.dump
 /backups/
+commands.txt

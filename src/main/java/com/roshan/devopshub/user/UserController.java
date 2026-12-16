@@ -1,9 +1,9 @@
 package com.roshan.devopshub.user;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,6 +17,14 @@ public class UserController {
         this.userService = userService;
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponse createUser(
+            @Valid @RequestBody UserCreateRequest request
+    ) {
+        return userService.createUser(request);
+    }
+
     @GetMapping("/me")
     public UserResponse getCurrentUser(Authentication authentication) {
         Long userId = Long.valueOf(authentication.getName());
@@ -27,5 +35,10 @@ public class UserController {
     @GetMapping("/assignable")
     public List<UserResponse> getAssignableUsers() {
         return userService.getAssignableUsers();
+    }
+
+    @GetMapping
+    public List<UserResponse> getAllUsers() {
+        return userService.getAllUsers();
     }
 }

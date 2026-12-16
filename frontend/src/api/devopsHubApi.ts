@@ -63,7 +63,17 @@ export interface CreateIncidentRequest {
     severity: IncidentSeverity
     serviceId?: number
 }
+export interface CreateServiceRequest {
+    name: string
+    description: string
+}
 
+export interface CreateUserRequest {
+    email: string
+    displayName: string
+    password: string
+    role: UserRole
+}
 export interface IncidentPage {
     content: Incident[]
     page: number
@@ -296,11 +306,35 @@ export function getCurrentUser(): Promise<CurrentUser> {
 export function getServices(): Promise<Service[]> {
     return request<Service[]>('/services')
 }
+export function createService(
+    service: CreateServiceRequest,
+): Promise<Service> {
+    return request<Service>(
+        '/services',
+        {
+            method: 'POST',
+            body: JSON.stringify(service),
+        },
+    )
+}
 
+export function createUser(
+    user: CreateUserRequest,
+): Promise<CurrentUser> {
+    return request<CurrentUser>(
+        '/users',
+        {
+            method: 'POST',
+            body: JSON.stringify(user),
+        },
+    )
+}
 export function getAssignableUsers(): Promise<AssignableUser[]> {
     return request<AssignableUser[]>('/users/assignable')
 }
-
+export function getUsers(): Promise<CurrentUser[]> {
+    return request<CurrentUser[]>('/users')
+}
 export function getIncidents(
     page = 0,
     size = 10,

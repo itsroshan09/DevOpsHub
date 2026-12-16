@@ -16,4 +16,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByRoleInOrderByDisplayNameAsc(
             Collection<UserRole> roles
     );
+    List<User> findAllByOrderByDisplayNameAsc();
 }

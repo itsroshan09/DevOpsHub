@@ -30,6 +30,11 @@ import {
   refreshSession, logout,
   getActivity,
   type ActivityEvent,
+  createService,
+  getUsers,
+  createUser,
+  type CreateUserRequest,
+  type UserRole,
 } from './api/devopsHubApi'
 
 function formatStatus(status: Incident['status']): string {
@@ -55,7 +60,12 @@ function formatHistoryType(type: string): string {
 
   return labels[type] ?? type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (char) => char.toUpperCase())
 }
-type WorkspaceView = 'dashboard' | 'incidents' | 'services' | 'activity'
+type WorkspaceView =
+    | 'dashboard'
+    | 'incidents'
+    | 'services'
+    | 'activity'
+    | 'users'
 function App() {
   const [token, setToken] = useState<string | null>(() => getAccessToken())
   const [sessionChecking, setSessionChecking] = useState(true)
@@ -75,6 +85,12 @@ function App() {
   const [createSeverity, setCreateSeverity] =
       useState<IncidentSeverity>('MEDIUM')
   const [services, setServices] = useState<Service[]>([])
+  const [showServiceForm, setShowServiceForm] = useState(false)
+  const [serviceName, setServiceName] = useState('')
+  const [serviceDescription, setServiceDescription] = useState('')
+  const [serviceSubmitting, setServiceSubmitting] = useState(false)
+  const [serviceFormError, setServiceFormError] = useState<string | null>(null)
+  const [serviceFormSuccess, setServiceFormSuccess] = useState<string | null>(null)
   const [servicesLoading, setServicesLoading] = useState(false)
   const [servicesError, setServicesError] = useState<string | null>(null)
   const [createServiceId, setCreateServiceId] = useState('')
@@ -97,6 +113,7 @@ function App() {
     'incidents',
     'services',
     'activity',
+    'users',
   ]
 
   const routeSegment = location.pathname.split('/').filter(Boolean)[0]
@@ -182,7 +199,21 @@ function App() {
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
   const [userLoading, setUserLoading] = useState(false)
+// Admin user management
+  const [users, setUsers] = useState<CurrentUser[]>([])
+  const [usersLoading, setUsersLoading] = useState(false)
+  const [usersError, setUsersError] = useState<string | null>(null)
 
+  const [showUserForm, setShowUserForm] = useState(false)
+  const [userFormError, setUserFormError] = useState<string | null>(null)
+  const [userFormSuccess, setUserFormSuccess] = useState<string | null>(null)
+
+  const [newUserName, setNewUserName] = useState('')
+  const [newUserEmail, setNewUserEmail] = useState('')
+  const [newUserPassword, setNewUserPassword] = useState('')
+  const [newUserRole, setNewUserRole] = useState<UserRole>('RESPONDER')
+
+  const [userCreationLoading, setUserCreationLoading] = useState(false)
   const [transitionLoading, setTransitionLoading] = useState(false)
   const [transitionError, setTransitionError] = useState<string | null>(null)
   const [transitionSuccess, setTransitionSuccess] = useState<string | null>(null)
@@ -261,6 +292,17 @@ function App() {
       setPassword('')
       setCurrentUser(null)
       setUserLoading(false)
+      setUsers([])
+      setUsersLoading(false)
+      setUsersError(null)
+      setShowUserForm(false)
+      setUserFormError(null)
+      setUserFormSuccess(null)
+      setNewUserName('')
+      setNewUserEmail('')
+      setNewUserPassword('')
+      setNewUserRole('RESPONDER')
+      setUserCreationLoading(false)
       setTransitionLoading(false)
       setTransitionError(null)
       setTransitionSuccess(null)
@@ -433,7 +475,53 @@ function App() {
       setHistoryLoading(false)
     }
   }
+  async function handleCreateService(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
 
+    setServiceFormError(null)
+    setServiceFormSuccess(null)
+
+    const name = serviceName.trim()
+    const description = serviceDescription.trim()
+
+    if (!name) {
+      setServiceFormError('Service name is required.')
+      return
+    }
+
+    if (name.length > 150) {
+      setServiceFormError('Service name cannot exceed 150 characters.')
+      return
+    }
+
+    if (description.length > 5000) {
+      setServiceFormError('Description cannot exceed 5000 characters.')
+      return
+    }
+
+    setServiceSubmitting(true)
+
+    try {
+      const createdService = await createService({
+        name,
+        description,
+      })
+
+      setServices(current => [...current, createdService])
+      setServiceName('')
+      setServiceDescription('')
+      setShowServiceForm(false)
+      setServiceFormSuccess('Service created successfully.')
+    } catch (err) {
+      setServiceFormError(
+          err instanceof Error
+              ? err.message
+              : 'Unable to create service.'
+      )
+    } finally {
+      setServiceSubmitting(false)
+    }
+  }
   async function handleAddIncidentUpdate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setUpdateSubmitError(null)
@@ -662,6 +750,43 @@ function App() {
       active = false
     }
   }, [token, activeView, activityPageNumber])
+
+  useEffect(() => {
+    if (!token || !currentUser || currentUser.role !== 'ADMIN' || activeView !== 'users') {
+      return
+    }
+
+    let active = true
+
+    async function fetchUsers() {
+      setUsersLoading(true)
+      setUsersError(null)
+
+      try {
+        const result = await getUsers()
+        if (active) {
+          setUsers(result)
+        }
+      } catch (err) {
+        if (active) {
+          setUsersError(
+              err instanceof Error ? err.message : 'Unable to load users.',
+          )
+        }
+      } finally {
+        if (active) {
+          setUsersLoading(false)
+        }
+      }
+    }
+
+    void fetchUsers()
+
+    return () => {
+      active = false
+    }
+  }, [token, currentUser, activeView])
+
   async function loadAssignableUsers() {
     setAssigneesLoading(true)
     setAssignmentError(null)
@@ -680,6 +805,86 @@ function App() {
       setAssigneesLoading(false)
     }
   }
+  async function loadUsers() {
+    setUsersLoading(true)
+    setUsersError(null)
+
+    try {
+      const response = await getUsers()
+      setUsers(response)
+    } catch (err) {
+      setUsersError(
+          err instanceof Error ? err.message : 'Unable to load users.',
+      )
+    } finally {
+      setUsersLoading(false)
+    }
+  }
+
+  async function handleCreateUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setUserFormError(null)
+    setUserFormSuccess(null)
+
+    if (currentUser?.role !== 'ADMIN') {
+      setUserFormError('Only administrators can create users.')
+      return
+    }
+
+    const displayName = newUserName.trim()
+    const userEmail = newUserEmail.trim().toLowerCase()
+
+    if (!displayName || !userEmail || !newUserPassword) {
+      setUserFormError('Name, email, and password are required.')
+      return
+    }
+
+    if (displayName.length > 100) {
+      setUserFormError('Display name cannot exceed 100 characters.')
+      return
+    }
+
+    if (userEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) {
+      setUserFormError('Enter a valid email address.')
+      return
+    }
+
+    if (newUserPassword.length < 8 || newUserPassword.length > 72) {
+      setUserFormError('Password must be between 8 and 72 characters.')
+      return
+    }
+
+    const request: CreateUserRequest = {
+      displayName,
+      email: userEmail,
+      password: newUserPassword,
+      role: newUserRole,
+    }
+
+    setUserCreationLoading(true)
+
+    try {
+      const createdUser = await createUser(request)
+      setUsers((current) =>
+          current.some((user) => user.id === createdUser.id)
+              ? current
+              : [...current, createdUser],
+      )
+      setNewUserName('')
+      setNewUserEmail('')
+      setNewUserPassword('')
+      setNewUserRole('RESPONDER')
+      setShowUserForm(false)
+      setUserFormSuccess(`User ${createdUser.email} created successfully.`)
+    } catch (err) {
+      setUserFormError(
+          err instanceof Error ? err.message : 'Unable to create user.',
+      )
+    } finally {
+      setUserCreationLoading(false)
+    }
+  }
+
   async function handleCreateIncident(
       event: FormEvent<HTMLFormElement>,
   ) {
@@ -1280,6 +1485,20 @@ function App() {
             >
               <span>↻</span> Activity
             </button>
+
+            {currentUser?.role === 'ADMIN' && (
+                <button
+                    className={`nav-item ${activeView === 'users' ? 'active' : ''}`}
+                    type="button"
+                    onClick={() => {
+                      navigate('/users')
+                      setSelectedIncident(null)
+                    }}
+                    aria-current={activeView === 'users' ? 'page' : undefined}
+                >
+                  <span>♙</span> Users
+                </button>
+            )}
           </nav>
 
           <div className="sidebar-bottom">
@@ -1317,6 +1536,7 @@ function App() {
                 {activeView === 'incidents' && 'Incidents'}
                 {activeView === 'services' && 'Services'}
                 {activeView === 'activity' && 'Activity'}
+                {activeView === 'users' && 'Users'}
               </strong>
             </div>
 
@@ -1338,6 +1558,7 @@ function App() {
                   {activeView === 'incidents' && 'Incidents'}
                   {activeView === 'services' && 'Services'}
                   {activeView === 'activity' && 'Activity'}
+                  {activeView === 'users' && 'User management'}
                 </h1>
                 <p>
                   Monitor incidents, coordinate investigations, and track
@@ -1358,10 +1579,236 @@ function App() {
                     <span>＋</span> Create incident
                   </button>
               )}
+              {activeView === 'users' && currentUser?.role === 'ADMIN' && (
+                  <button
+                      className="primary-button"
+                      type="button"
+                      onClick={() => {
+                        setUserFormError(null)
+                        setUserFormSuccess(null)
+                        setShowUserForm((current) => !current)
+                      }}
+                  >
+                    + Add User
+                  </button>
+              )}
+              {activeView === 'services' && currentUser?.role === 'ADMIN' && (
+                  <button
+                      className="primary-button"
+                      type="button"
+                      onClick={() => {
+                        setServiceFormError(null)
+                        setServiceFormSuccess(null)
+                        setShowServiceForm(current => !current)
+                      }}
+                  >
+                    + Add Service
+                  </button>
+              )}
             </div>
 
-            {activeView === 'services' ? (
+            {activeView === 'users' ? (
+                currentUser?.role !== 'ADMIN' ? (
+                    <section className="incidents-panel">
+                      <div className="error-banner" role="alert">
+                        You do not have permission to access user management.
+                      </div>
+                    </section>
+                ) : (
+                    <section className="incidents-panel">
+                      {showUserForm && (
+                          <div className="create-panel">
+                            <h2>Create a user account</h2>
+                            <form className="create-form" onSubmit={handleCreateUser}>
+                              <label htmlFor="new-user-name">Display name</label>
+                              <input
+                                  id="new-user-name"
+                                  type="text"
+                                  value={newUserName}
+                                  onChange={(event) => setNewUserName(event.target.value)}
+                                  placeholder="e.g. Alex Morgan"
+                                  maxLength={100}
+                                  autoComplete="name"
+                                  required
+                                  disabled={userCreationLoading}
+                              />
+
+                              <label htmlFor="new-user-email">Email address</label>
+                              <input
+                                  id="new-user-email"
+                                  type="email"
+                                  value={newUserEmail}
+                                  onChange={(event) => setNewUserEmail(event.target.value)}
+                                  placeholder="alex@company.com"
+                                  maxLength={254}
+                                  autoComplete="email"
+                                  required
+                                  disabled={userCreationLoading}
+                              />
+
+                              <label htmlFor="new-user-password">Temporary password</label>
+                              <input
+                                  id="new-user-password"
+                                  type="password"
+                                  value={newUserPassword}
+                                  onChange={(event) => setNewUserPassword(event.target.value)}
+                                  placeholder="At least 8 characters"
+                                  minLength={8}
+                                  maxLength={72}
+                                  autoComplete="new-password"
+                                  required
+                                  disabled={userCreationLoading}
+                              />
+
+                              <label htmlFor="new-user-role">Role</label>
+                              <select
+                                  id="new-user-role"
+                                  value={newUserRole}
+                                  onChange={(event) => setNewUserRole(event.target.value as UserRole)}
+                                  disabled={userCreationLoading}
+                              >
+                                <option value="ADMIN">Admin</option>
+                                <option value="RESPONDER">Responder</option>
+                                <option value="VIEWER">Viewer</option>
+                              </select>
+
+                              {userFormError && (
+                                  <div className="error-banner" role="alert">{userFormError}</div>
+                              )}
+
+                              <div className="form-actions">
+                                <button className="primary-button" type="submit" disabled={userCreationLoading}>
+                                  {userCreationLoading ? 'Creating user…' : 'Create user'}
+                                </button>
+                                <button
+                                    className="secondary-button"
+                                    type="button"
+                                    onClick={() => {
+                                      setShowUserForm(false)
+                                      setUserFormError(null)
+                                    }}
+                                    disabled={userCreationLoading}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                      )}
+
+                      {userFormSuccess && (
+                          <div className="success-banner" role="status">{userFormSuccess}</div>
+                      )}
+
+                      <div className="panel-heading">
+                        <div>
+                          <h2>Registered users</h2>
+                          <p>Manage the accounts and roles that can access DevOpsHub.</p>
+                        </div>
+                        <span>{users.length} {users.length === 1 ? 'user' : 'users'}</span>
+                      </div>
+
+                      {usersLoading ? (
+                          <p role="status">Loading users…</p>
+                      ) : usersError ? (
+                          <div className="error-banner" role="alert">
+                            <span>{usersError}</span>
+                            <button className="secondary-button" type="button" onClick={() => void loadUsers()}>
+                              Retry
+                            </button>
+                          </div>
+                      ) : users.length === 0 ? (
+                          <p>No users were found.</p>
+                      ) : (
+                          <div className="table-scroll">
+                            <table className="incident-table">
+                              <thead>
+                              <tr>
+                                <th>USER</th>
+                                <th>EMAIL</th>
+                                <th>ROLE</th>
+                                <th>CREATED</th>
+                              </tr>
+                              </thead>
+                              <tbody>
+                              {users.map((user) => (
+                                  <tr key={user.id}>
+                                    <td>{user.displayName}</td>
+                                    <td>{user.email}</td>
+                                    <td>{user.role}</td>
+                                    <td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</td>
+                                  </tr>
+                              ))}
+                              </tbody>
+                            </table>
+                          </div>
+                      )}
+                    </section>
+                )
+            ) : activeView === 'services' ? (
                 <section className="incidents-panel">
+                  {currentUser?.role === 'ADMIN' && showServiceForm && (
+                      <div className="create-panel">
+                        <h2>Register a new service</h2>
+
+                        <form className="create-form" onSubmit={handleCreateService}>
+                          <label htmlFor="service-name">Service Name</label>
+                          <input
+                              id="service-name"
+                              type="text"
+                              value={serviceName}
+                              onChange={event => setServiceName(event.target.value)}
+                              placeholder="e.g. Payment API"
+                              maxLength={150}
+                              required
+                              disabled={serviceSubmitting}
+                          />
+
+                          <label htmlFor="service-description">Description</label>
+                          <textarea
+                              id="service-description"
+                              value={serviceDescription}
+                              onChange={event => setServiceDescription(event.target.value)}
+                              placeholder="Describe what this service does..."
+                              maxLength={5000}
+                              rows={4}
+                              disabled={serviceSubmitting}
+                          />
+
+                          {serviceFormError && (
+                              <div className="error-banner" role="alert">
+                                {serviceFormError}
+                              </div>
+                          )}
+
+                          <div className="form-actions">
+                            <button
+                                className="primary-button"
+                                type="submit"
+                                disabled={serviceSubmitting}
+                            >
+                              {serviceSubmitting ? 'Creating...' : 'Create Service'}
+                            </button>
+
+                            <button
+                                className="secondary-button"
+                                type="button"
+                                onClick={() => setShowServiceForm(false)}
+                                disabled={serviceSubmitting}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                  )}
+
+                  {serviceFormSuccess && (
+                      <div className="success-banner" role="status">
+                        {serviceFormSuccess}
+                      </div>
+                  )}
+
                   <div className="panel-heading">
                     <div>
                       <h2>Registered services</h2>
@@ -1852,6 +2299,3 @@ function App() {
 }
 
 export default App
-
-
-

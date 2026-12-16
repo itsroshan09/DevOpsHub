@@ -135,6 +135,15 @@ public class SecurityConfig {
                                         HttpMethod.GET,
                                         "/api/users/assignable"
                                 ).hasAnyRole("ADMIN", "RESPONDER")
+                                // List all users: ADMIN only
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/users"
+                                ).hasRole("ADMIN")
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/users"
+                                ).hasRole("ADMIN")
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/auth/csrf"

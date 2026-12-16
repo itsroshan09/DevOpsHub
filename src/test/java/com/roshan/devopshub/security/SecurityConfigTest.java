@@ -405,6 +405,23 @@ class SecurityConfigTest {
     }
 
     @Test
+    void unauthenticatedUserShouldReceive401WhenCreatingService()
+            throws Exception {
+
+        mockMvc.perform(post("/api/services")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "name": "Unauthorized Service",
+                                "description": "Should not be created"
+                            }
+                            """))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(serviceManagementService);
+    }
+
+    @Test
     void responderShouldReceive403WhenCreatingService() throws Exception {
         mockAuthenticatedUser(
                 21L, UserRole.RESPONDER, "responder-service-token"
@@ -950,7 +967,78 @@ class SecurityConfigTest {
                 List.of(UserRole.ADMIN, UserRole.RESPONDER)
         );
     }
+    @Test
+    void adminShouldBeAllowedToListAllUsers() throws Exception {
+        String token = "admin-all-users-token";
+        mockAuthenticatedUser(54L, UserRole.ADMIN, token);
 
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(1L);
+        when(user.getEmail()).thenReturn("responder@example.com");
+        when(user.getDisplayName()).thenReturn("Test Responder");
+        when(user.getRole()).thenReturn(UserRole.RESPONDER);
+        when(user.getCreatedAt())
+                .thenReturn(java.time.Instant.parse("2026-01-01T00:00:00Z"));
+
+        when(userRepository.findAllByOrderByDisplayNameAsc())
+                .thenReturn(List.of(user));
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].email")
+                        .value("responder@example.com"))
+                .andExpect(jsonPath("$[0].displayName")
+                        .value("Test Responder"))
+                .andExpect(jsonPath("$[0].role").value("RESPONDER"))
+                .andExpect(jsonPath("$[0].passwordHash").doesNotExist());
+
+        org.mockito.Mockito.verify(userRepository)
+                .findAllByOrderByDisplayNameAsc();
+    }
+    @Test
+    void responderShouldReceive403WhenListingAllUsers()
+            throws Exception {
+
+        String token = "responder-all-users-token";
+        mockAuthenticatedUser(55L, UserRole.RESPONDER, token);
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        org.mockito.Mockito.verify(userRepository,
+                        org.mockito.Mockito.never())
+                .findAllByOrderByDisplayNameAsc();
+    }
+    @Test
+    void viewerShouldReceive403WhenListingAllUsers()
+            throws Exception {
+
+        String token = "viewer-all-users-token";
+        mockAuthenticatedUser(56L, UserRole.VIEWER, token);
+
+        mockMvc.perform(get("/api/users")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        org.mockito.Mockito.verify(userRepository,
+                        org.mockito.Mockito.never())
+                .findAllByOrderByDisplayNameAsc();
+    }
+    @Test
+    void unauthenticatedUserShouldReceive401WhenListingAllUsers()
+            throws Exception {
+
+        mockMvc.perform(get("/api/users"))
+                .andExpect(status().isUnauthorized());
+
+        org.mockito.Mockito.verify(userRepository,
+                        org.mockito.Mockito.never())
+                .findAllByOrderByDisplayNameAsc();
+    }
     @Test
     void responderShouldBeAllowedToListAssignableUsers() throws Exception {
         String token = "responder-assignable-users-token";
