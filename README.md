@@ -67,8 +67,8 @@ A dedicated read-only demo account is intended for visitors who want to explore 
 | Field    | Value                            |
 | -------- | -------------------------------- |
 | Role     | VIEWER                           |
-| Email    | `<ADD_PUBLIC_DEMO_VIEWER_EMAIL>` |
-| Password | `<ADD_PUBLIC_DEMO_PASSWORD>`     |
+| Email    | 'viewer@gmail.com' |
+| Password | 'Vieweruser@01'     |
 
 The demo credentials should belong to a dedicated account created specifically for public access. Do not publish personal account credentials or credentials that grant administrative access.
 
