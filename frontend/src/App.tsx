@@ -2487,6 +2487,8 @@ function App() {
                   )}
                 </section>
             ) : activeView === 'metrics' ? (
+
+
                 <section className="incidents-panel engineering-metrics-panel">
                   <div className="panel-heading">
                     <div>
@@ -2540,39 +2542,145 @@ function App() {
                           </article>
                         </div>
 
-                        <div className="panel-heading engineering-severity-heading">
+
+                        <div className="engineering-metrics-visuals">
                           <IncidentTrendChart
                               data={engineeringMetrics.incidentTrends ?? []}
                           />
-                          <div>
-                            <h2>Severity distribution</h2>
-                            <p>How newly created incidents are distributed by severity.</p>
+
+                          <section className="engineering-severity-card">
+                            <div className="engineering-severity-heading">
+                              <div>
+                                <h2>Severity distribution</h2>
+                                <p>
+                                  How newly created incidents are distributed by severity.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="engineering-severity-list">
+                              {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'
+
+                              ] as const).map((severity) => {
+                                const count =
+                                    engineeringMetrics.severityDistribution?.[severity] ?? 0
+
+                                const total = engineeringMetrics.totalIncidentsCreated
+
+                                const percentage = total > 0
+                                    ? (count / total) * 100
+                                    : 0
+
+                                return (
+                                    <div className="engineering-severity-row" key={severity}>
+                                      <div className="engineering-severity-label">
+              <span className={`severity severity-${severity.toLowerCase()}`}>
+                <span className="severity-dot" />
+                {severity}
+              </span>
+
+                                        <strong>{count}</strong>
+                                      </div>
+
+                                      <div
+                                          className="engineering-severity-track"
+                                          aria-label={`${severity}: ${count} incidents`}
+                                      >
+                                        <div
+                                            className={`engineering-severity-fill severity-fill-${severity.toLowerCase()}`}
+                                            style={{ width: `${percentage}%` }}
+                                        />
+                                      </div>
+
+                                      <span className="engineering-severity-percentage">
+              {percentage.toFixed(1)}%
+            </span>
+                                    </div>
+                                )
+                              })}
+                            </div>
+                          </section>
+                        </div>
+
+                        <section className="engineering-service-card">
+                          <div className="engineering-service-heading">
+                            <div>
+                              <h2>Service-wise incident breakdown</h2>
+                              <p>
+                                Distribution of incidents across registered services.
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="engineering-severity-list">
-                          {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((severity) => {
-                            const count = engineeringMetrics.severityDistribution?.[severity] ?? 0
-                            const total = engineeringMetrics.totalIncidentsCreated
-                            const percentage = total > 0 ? (count / total) * 100 : 0
+                          {engineeringMetrics.totalIncidentsCreated === 0 ? (
+                              <p className="engineering-service-empty">
+                                No incidents were created during this reporting period.
+                              </p>
+                          ) : (
+                              <div className="engineering-service-list">
+                                {(engineeringMetrics.serviceDistribution ?? []).map(
+                                    (service) => {
+                                      const total =
+                                          engineeringMetrics.totalIncidentsCreated
 
-                            return (
-                                <div className="engineering-severity-row" key={severity}>
-                                  <div className="engineering-severity-label">
-                                    <span className={`severity severity-${severity.toLowerCase()}`}>
-                                      <span className="severity-dot" />
-                                      {severity}
-                                    </span>
-                                    <strong>{count}</strong>
-                                  </div>
-                                  <div className="engineering-severity-track" aria-label={`${severity}: ${count} incidents`}>
-                                    <div className={`engineering-severity-fill severity-fill-${severity.toLowerCase()}`} style={{ width: `${percentage}%` }} />
-                                  </div>
-                                  <span className="engineering-severity-percentage">{percentage.toFixed(1)}%</span>
-                                </div>
-                            )
-                          })}
-                        </div>
+                                      const percentage =
+                                          (service.incidentCount / total) * 100
+
+                                      return (
+                                          <div
+                                              className="engineering-service-row"
+                                              key={service.serviceName}
+                                          >
+                                            <div className="engineering-service-info">
+                                        <span className="engineering-service-name">
+                                          {service.serviceName}
+                                        </span>
+
+                                              <strong>
+                                                {service.incidentCount}
+                                              </strong>
+                                            </div>
+
+                                            <div
+                                                className="engineering-service-track"
+                                                role="progressbar"
+                                                aria-label={`${service.serviceName}: ${percentage.toFixed(1)}%`}
+                                                aria-valuenow={Number(percentage.toFixed(1))}
+                                                aria-valuemin={0}
+                                                aria-valuemax={100}
+                                            >
+                                              <div
+                                                  className={`engineering-service-fill ${
+                                                      service.serviceName === 'Unassigned'
+                                                          ? 'engineering-service-fill-unassigned'
+                                                          : ''
+                                                  }`}
+                                                  style={{
+                                                    width: `${percentage}%`,
+                                                  }}
+                                              />
+                                            </div>
+
+                                            <span className="engineering-service-percentage">
+                                        {percentage.toFixed(1)}%
+                                      </span>
+                                          </div>
+                                      )
+                                    },
+                                )}
+
+                                {(engineeringMetrics.serviceDistribution ?? []).length === 0 && (
+                                    <p className="engineering-service-empty">
+                                      No service breakdown is available.
+                                    </p>
+                                )}
+                              </div>
+                          )}
+                        </section>
+
+
+
+
                       </>
                   ) : (
                       <p>No engineering metrics are available.</p>

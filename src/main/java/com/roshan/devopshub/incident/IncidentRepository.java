@@ -83,4 +83,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     );
 
 
+    @Query("""
+    SELECT
+        COALESCE(s.name, 'Unassigned'),
+        COUNT(i)
+    FROM Incident i
+    LEFT JOIN i.service s
+    WHERE i.createdAt >= :start
+      AND i.createdAt < :end
+    GROUP BY s.id, s.name
+    ORDER BY COUNT(i) DESC
+    """)
+    List<Object[]> countIncidentsByServiceBetween(
+            @Param("start") java.time.Instant start,
+            @Param("end") java.time.Instant end
+    );
+
 }

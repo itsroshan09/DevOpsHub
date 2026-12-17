@@ -2420,3 +2420,233 @@
     font-size: 12px;
   }
 }
+
+/* Engineering metrics: chart and severity layout */
+
+.engineering-metrics-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.engineering-metrics-visuals > * {
+  min-width: 0;
+}
+
+.engineering-metrics-visuals .incident-trend-card {
+  margin-top: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.engineering-severity-card {
+  min-width: 0;
+  height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--panel-background, #ffffff);
+  border: 1px solid var(--border-color, #e8eaf0);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.engineering-severity-heading {
+  margin-bottom: 32px;
+}
+
+.engineering-severity-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.engineering-severity-heading p {
+  margin: 8px 0 0;
+  color: var(--text-secondary, #777f90);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.engineering-severity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.engineering-severity-row {
+  display: grid;
+  grid-template-columns: minmax(105px, auto) minmax(50px, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.engineering-severity-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.engineering-severity-track {
+  width: 100%;
+  min-width: 0;
+}
+
+.engineering-severity-percentage {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 900px) {
+  .engineering-metrics-visuals {
+    grid-template-columns: 1fr;
+  }
+
+  .engineering-severity-card {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 600px) {
+  .engineering-metrics-visuals {
+    gap: 16px;
+  }
+
+  .engineering-severity-card {
+    padding: 18px 14px;
+  }
+
+  .engineering-severity-row {
+    grid-template-columns: 100px minmax(40px, 1fr) 42px;
+    gap: 8px;
+  }
+
+  .engineering-severity-list {
+    gap: 22px;
+  }
+}
+
+/* Service-wise incident breakdown */
+
+.engineering-service-card {
+  width: 100%;
+  min-width: 0;
+  margin-top: 24px;
+  padding: 26px;
+  background: var(--panel-background, #ffffff);
+  border: 1px solid var(--border-color, #e8eaf0);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.engineering-service-heading {
+  margin-bottom: 28px;
+}
+
+.engineering-service-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.engineering-service-heading p {
+  margin: 7px 0 0;
+  color: var(--text-secondary, #777f90);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.engineering-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.engineering-service-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(100px, 2fr) 65px;
+  align-items: center;
+  gap: 18px;
+}
+
+.engineering-service-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.engineering-service-name {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.engineering-service-info strong {
+  font-size: 13px;
+}
+
+.engineering-service-track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--border-color, #e8eaf0);
+  border-radius: 20px;
+}
+
+.engineering-service-fill {
+  height: 100%;
+  min-width: 0;
+  background: #2563eb;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.engineering-service-fill-unassigned {
+  background: #d97706;
+}
+
+.engineering-service-percentage {
+  text-align: right;
+  font-size: 13px;
+  color: var(--text-secondary, #777f90);
+  font-weight: 600;
+}
+
+.engineering-service-empty {
+  padding: 20px 0;
+  color: var(--text-secondary, #777f90);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .engineering-service-card {
+    padding: 18px 14px;
+  }
+
+  .engineering-service-row {
+    grid-template-columns: minmax(0, 1fr) 55px;
+    gap: 10px;
+  }
+
+  .engineering-service-info {
+    grid-column: 1 / -1;
+  }
+
+  .engineering-service-track {
+    grid-column: 1;
+  }
+
+  .engineering-service-percentage {
+    grid-column: 2;
+  }
+}

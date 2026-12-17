@@ -12,11 +12,16 @@ public record EngineeringMetricsResponse(
         Instant endDate,
         long totalIncidentsCreated,
         Map<String, Long> severityDistribution,
-        List<DailyIncidentCount> incidentTrends
+        List<DailyIncidentCount> incidentTrends,
+        List<ServiceIncidentCount> serviceDistribution
 ) {
     public record DailyIncidentCount(
             LocalDate date,
             long incidentCount
-    ) {
-    }
+    ) {}
+
+    public record ServiceIncidentCount(
+            String serviceName,
+            long incidentCount
+    ) {}
 }

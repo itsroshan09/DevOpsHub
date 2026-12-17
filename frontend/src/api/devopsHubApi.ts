@@ -119,6 +119,7 @@ export interface EngineeringMetrics {
     totalIncidentsCreated: number
     severityDistribution: Record<string, number>
     incidentTrends: DailyIncidentCount[]
+    serviceDistribution: ServiceIncidentCount[]
 }
 
 export interface LoginRequest {
@@ -479,7 +480,10 @@ export function getDashboardSummary(): Promise<DashboardSummary> {
     return request<DashboardSummary>('/dashboard/summary')
 }
 
-
+export interface ServiceIncidentCount {
+    serviceName: string
+    incidentCount: number
+}
 export function getEngineeringMetrics(
     days = 30,
 ): Promise<EngineeringMetrics> {

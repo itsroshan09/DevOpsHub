@@ -6,7 +6,7 @@ import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse;
 import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.DailyIncidentCount;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.ServiceIncidentCount;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -95,6 +95,17 @@ public class EngineeringMetricsService {
                     )
             );
         }
+        List<ServiceIncidentCount> serviceDistribution =
+                incidentRepository.countIncidentsByServiceBetween(
+                                startDate,
+                                endDate
+                        )
+                        .stream()
+                        .map(row -> new ServiceIncidentCount(
+                                row[0].toString(),
+                                ((Number) row[1]).longValue()
+                        ))
+                        .toList();
 
         return new EngineeringMetricsResponse(
                 days,
@@ -102,7 +113,8 @@ public class EngineeringMetricsService {
                 endDate,
                 totalCreated,
                 severityDistribution,
-                incidentTrends
+                incidentTrends,
+                serviceDistribution
         );
     }
 }
