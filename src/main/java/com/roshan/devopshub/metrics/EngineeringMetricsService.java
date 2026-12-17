@@ -3,12 +3,17 @@ package com.roshan.devopshub.metrics;
 
 import com.roshan.devopshub.incident.IncidentRepository;
 import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse;
+import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.DailyIncidentCount;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -53,12 +58,51 @@ public class EngineeringMetricsService {
                         )
                 );
 
+        List<Object[]> dailyResults =
+                incidentRepository.countIncidentsByDayBetween(
+                        startDate,
+                        endDate
+                );
+
+        Map<LocalDate, Long> dailyCounts = new LinkedHashMap<>();
+
+        for (Object[] row : dailyResults) {
+            LocalDate date = LocalDate.parse(row[0].toString());
+            long count = ((Number) row[1]).longValue();
+
+            dailyCounts.put(date, count);
+        }
+
+        LocalDate firstDate =
+                startDate.atZone(ZoneOffset.UTC).toLocalDate();
+
+        LocalDate lastDate =
+                endDate.minusNanos(1)
+                        .atZone(ZoneOffset.UTC)
+                        .toLocalDate();
+
+        List<DailyIncidentCount> incidentTrends =
+                new ArrayList<>();
+
+        for (LocalDate date = firstDate;
+             !date.isAfter(lastDate);
+             date = date.plusDays(1)) {
+
+            incidentTrends.add(
+                    new DailyIncidentCount(
+                            date,
+                            dailyCounts.getOrDefault(date, 0L)
+                    )
+            );
+        }
+
         return new EngineeringMetricsResponse(
                 days,
                 startDate,
                 endDate,
                 totalCreated,
-                severityDistribution
+                severityDistribution,
+                incidentTrends
         );
     }
 }

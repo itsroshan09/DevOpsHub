@@ -48,4 +48,39 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
         GROUP BY i.severity
         """)
     List<Object[]> countIncidentsBySeverity();
+
+
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            java.time.Instant start,
+            java.time.Instant end
+    );
+
+    @Query("""
+    SELECT i.severity, COUNT(i)
+    FROM Incident i
+    WHERE i.createdAt >= :start
+      AND i.createdAt < :end
+    GROUP BY i.severity
+    """)
+    List<Object[]> countIncidentsBySeverityBetween(
+            @Param("start") java.time.Instant start,
+            @Param("end") java.time.Instant end
+    );
+
+    @Query(value = """
+        SELECT
+            (created_at AT TIME ZONE 'UTC')::date AS incident_date,
+            COUNT(*) AS incident_count
+        FROM incidents
+        WHERE created_at >= :start
+          AND created_at < :end
+        GROUP BY (created_at AT TIME ZONE 'UTC')::date
+        ORDER BY incident_date
+        """, nativeQuery = true)
+    List<Object[]> countIncidentsByDayBetween(
+            @Param("start") java.time.Instant start,
+            @Param("end") java.time.Instant end
+    );
+
+
 }

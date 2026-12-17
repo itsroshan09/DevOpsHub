@@ -175,6 +175,10 @@ public class SecurityConfig {
                                         HttpMethod.POST,
                                         "/api/users/*/reactivate"
                                 ).hasRole("ADMIN")
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/metrics/engineering"
+                                ).hasAnyRole("ADMIN", "RESPONDER", "VIEWER")
                         .anyRequest().authenticated()
                 )
 

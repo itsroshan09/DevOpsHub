@@ -30,6 +30,8 @@ import {
   refreshSession, logout,
   getActivity,
   type ActivityEvent,
+  getEngineeringMetrics,
+  type EngineeringMetrics,
   createService,
   getUsers,
   createUser,
@@ -70,6 +72,7 @@ type WorkspaceView =
     | 'services'
     | 'activity'
     | 'users'
+    | 'metrics'
 function App() {
   const [token, setToken] = useState<string | null>(() => getAccessToken())
   const [sessionChecking, setSessionChecking] = useState(true)
@@ -129,12 +132,18 @@ function App() {
   const [activityError, setActivityError] = useState<string | null>(null)
   const [activityPageNumber, setActivityPageNumber] = useState(0)
   const [activityTotalPages, setActivityTotalPages] = useState(0)
+  const [engineeringMetrics, setEngineeringMetrics] = useState<EngineeringMetrics | null>(null)
+  const [engineeringMetricsLoading, setEngineeringMetricsLoading] = useState(false)
+  const [engineeringMetricsError, setEngineeringMetricsError] = useState<string | null>(null)
+  const [metricsDays, setMetricsDays] = useState<7 | 30 | 90>(30)
+  const [metricsRefreshKey, setMetricsRefreshKey] = useState(0)
   const validViews: WorkspaceView[] = [
     'dashboard',
     'incidents',
     'services',
     'activity',
     'users',
+    'metrics',
   ]
 
   const routeSegment = location.pathname.split('/').filter(Boolean)[0]
@@ -145,6 +154,163 @@ function App() {
       ? (routeSegment as WorkspaceView)
       : 'dashboard'
   const [visitorCount, setVisitorCount] = useState<string | null>(null);
+
+  function IncidentTrendChart({
+                                data,
+                              }: {
+    data: EngineeringMetrics['incidentTrends']
+  }) {
+    const width = 900
+    const height = 280
+
+    const left = 55
+    const right = 20
+    const top = 20
+    const bottom = 45
+
+    const chartWidth = width - left - right
+    const chartHeight = height - top - bottom
+
+    const maxCount = Math.max(
+        1,
+        ...data.map((item) => item.incidentCount),
+    )
+
+    const points = data.map((item, index) => {
+      const x = data.length <= 1
+          ? left + chartWidth / 2
+          : left + (index / (data.length - 1)) * chartWidth
+
+      const y =
+          top +
+          chartHeight -
+          (item.incidentCount / maxCount) * chartHeight
+
+      return {
+        ...item,
+        x,
+        y,
+      }
+    })
+
+    const tickIndexes = Array.from(
+        new Set(
+            Array.from({ length: 5 }, (_, index) =>
+                Math.round((index * (data.length - 1)) / 4),
+            ),
+        ),
+    )
+
+    function formatDate(date: string): string {
+      const [year, month, day] = date.split('-').map(Number)
+
+      return new Date(year, month - 1, day).toLocaleDateString(
+          undefined,
+          { month: 'short', day: 'numeric' },
+      )
+    }
+
+    if (data.length === 0) {
+      return <p>No daily incident data is available.</p>
+    }
+
+    return (
+        <section className="incident-trend-card" aria-labelledby="trend-chart-heading">
+          <div className="panel-heading">
+            <div>
+              <h2 id="trend-chart-heading">Incidents created over time</h2>
+              <p>Daily incident creation activity during the selected period.</p>
+            </div>
+          </div>
+
+          <div className="incident-trend-chart">
+            <svg
+                viewBox={`0 0 ${width} ${height}`}
+                role="img"
+                aria-label={`Daily incident trend chart showing ${data.length} days and ${data.reduce((sum, item) => sum + item.incidentCount, 0)} total incidents.`}
+                preserveAspectRatio="xMidYMid meet"
+            >
+              {Array.from({ length: 5 }, (_, index) => {
+                const value = Math.ceil(maxCount * (4 - index) / 4)
+                const y = top + (index / 4) * chartHeight
+
+                return (
+                    <g key={index}>
+                      <line
+                          x1={left}
+                          y1={y}
+                          x2={width - right}
+                          y2={y}
+                          stroke="currentColor"
+                          opacity="0.12"
+                          strokeDasharray="4 4"
+                      />
+                      <text
+                          x={left - 12}
+                          y={y + 4}
+                          textAnchor="end"
+                          fontSize="11"
+                          fill="currentColor"
+                      >
+                        {value}
+                      </text>
+                    </g>
+                )
+              })}
+
+              {points.length > 1 && (
+                  <polyline
+                      points={points.map(point => `${point.x},${point.y}`).join(' ')}
+                      fill="none"
+                      stroke="#647cf3"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                  />
+              )}
+
+              {points.map((point) => (
+                  <circle
+                      key={point.date}
+                      cx={point.x}
+                      cy={point.y}
+                      r="3.5"
+                      fill="#647cf3"
+                  >
+                    <title>
+                      {formatDate(point.date)}: {point.incidentCount} incidents
+                    </title>
+                  </circle>
+              ))}
+
+              {tickIndexes.map((index) => {
+                const point = points[index]
+
+                return (
+                    <text
+                        key={point.date}
+                        x={point.x}
+                        y={height - 12}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill="currentColor"
+                    >
+                      {formatDate(point.date)}
+                    </text>
+                )
+              })}
+            </svg>
+          </div>
+
+          <div className="incident-trend-footer">
+                <span>
+                    {data.reduce((sum, item) => sum + item.incidentCount, 0)} incidents
+                </span>
+            <span>{data.length} calendar days</span>
+          </div>
+        </section>
+    )
+  }
 
   useEffect(() => {
     const fetchVisitorCount = async () => {
@@ -289,10 +455,6 @@ function App() {
     } catch (err) {
       console.error('Server logout failed:', err)
     } finally {
-      clearAccessToken()
-      setToken(null)
-
-
       clearAccessToken()
       setToken(null)
       setIncidents([])
@@ -811,6 +973,49 @@ function App() {
       active = false
     }
   }, [token, activeView, activityPageNumber])
+
+  useEffect(() => {
+    if (!token || activeView !== 'metrics') {
+      return
+    }
+
+    let active = true
+
+    async function loadEngineeringMetrics() {
+      setEngineeringMetricsLoading(true)
+      setEngineeringMetricsError(null)
+
+      try {
+        const result = await getEngineeringMetrics(metricsDays)
+
+        if (active) {
+          setEngineeringMetrics(result)
+        }
+      } catch (err) {
+        if (active) {
+          const message = err instanceof Error
+              ? err.message
+              : 'Unable to load engineering metrics.'
+          setEngineeringMetricsError(message)
+
+          if (message.toLowerCase().includes('session is missing or expired')) {
+            clearAccessToken()
+            setToken(null)
+          }
+        }
+      } finally {
+        if (active) {
+          setEngineeringMetricsLoading(false)
+        }
+      }
+    }
+
+    void loadEngineeringMetrics()
+
+    return () => {
+      active = false
+    }
+  }, [token, activeView, metricsDays, metricsRefreshKey])
 
   useEffect(() => {
     if (!token || !currentUser || currentUser.role !== 'ADMIN' || activeView !== 'users') {
@@ -1583,6 +1788,17 @@ function App() {
 
           <nav className="navigation" aria-label="Main navigation">
             <button
+                className={`nav-item ${activeView === 'metrics' ? 'active' : ''}`}
+                type="button"
+                onClick={() => {
+                  navigate('/metrics')
+                  setSelectedIncident(null)
+                }}
+                aria-current={activeView === 'metrics' ? 'page' : undefined}
+            >
+              <span>▥</span> Engineering Metrics
+            </button>
+            <button
                 className={`nav-item ${activeView === 'dashboard' ? 'active' : ''}`}
                 type="button"
                 onClick={() => {
@@ -1694,10 +1910,12 @@ function App() {
                   {activeView === 'services' && 'Services'}
                   {activeView === 'activity' && 'Activity'}
                   {activeView === 'users' && 'User management'}
+                  {activeView === 'metrics' && 'Engineering Metrics'}
                 </h1>
                 <p>
-                  Monitor incidents, coordinate investigations, and track
-                  resolution.
+                  {activeView === 'metrics'
+                      ? 'Understand incident trends and severity across your engineering services.'
+                      : 'Monitor incidents, coordinate investigations, and track resolution.'}
                 </p>
               </div>
 
@@ -2234,6 +2452,7 @@ function App() {
                         </ol>
 
                         <div className="activity-pagination">
+
                           <button
                               className="pagination-button"
                               type="button"
@@ -2265,6 +2484,98 @@ function App() {
                           </button>
                         </div>
                       </>
+                  )}
+                </section>
+            ) : activeView === 'metrics' ? (
+                <section className="incidents-panel engineering-metrics-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h2>Incident trends</h2>
+                      <p>Incident creation and severity distribution for the selected period.</p>
+                    </div>
+                    <div className="user-filter-control">
+                      <label htmlFor="metrics-period">Reporting period</label>
+                      <select
+                          id="metrics-period"
+                          value={metricsDays}
+                          onChange={(event) => setMetricsDays(Number(event.target.value) as 7 | 30 | 90)}
+                          disabled={engineeringMetricsLoading}
+                      >
+                        <option value={7}>Last 7 days</option>
+                        <option value={30}>Last 30 days</option>
+                        <option value={90}>Last 90 days</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {engineeringMetricsLoading ? (
+                      <p role="status">Loading engineering metrics…</p>
+                  ) : engineeringMetricsError ? (
+                      <div className="error-banner" role="alert">
+                        <span>{engineeringMetricsError}</span>
+                        <button className="secondary-button" type="button" onClick={() => setMetricsRefreshKey(current => current + 1)}>
+                          Retry
+                        </button>
+                      </div>
+                  ) : engineeringMetrics ? (
+                      <>
+                        <div className="metrics-grid">
+                          <article className="metric-card">
+                            <div className="metric-top">
+                              <span className="metric-label">Incidents created</span>
+                              <span className="metric-icon metric-icon-0">＋</span>
+                            </div>
+                            <div className="metric-value">{engineeringMetrics.totalIncidentsCreated}</div>
+                            <div className="metric-note">During the last {engineeringMetrics.days} days</div>
+                          </article>
+                          <article className="metric-card">
+                            <div className="metric-top">
+                              <span className="metric-label">Reporting window</span>
+                              <span className="metric-icon metric-icon-1">◷</span>
+                            </div>
+                            <div className="metric-value">{engineeringMetrics.days} days</div>
+                            <div className="metric-note">
+                              {new Date(engineeringMetrics.startDate).toLocaleDateString()} – {new Date(engineeringMetrics.endDate).toLocaleDateString()}
+                            </div>
+                          </article>
+                        </div>
+
+                        <div className="panel-heading engineering-severity-heading">
+                          <IncidentTrendChart
+                              data={engineeringMetrics.incidentTrends ?? []}
+                          />
+                          <div>
+                            <h2>Severity distribution</h2>
+                            <p>How newly created incidents are distributed by severity.</p>
+                          </div>
+                        </div>
+
+                        <div className="engineering-severity-list">
+                          {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((severity) => {
+                            const count = engineeringMetrics.severityDistribution?.[severity] ?? 0
+                            const total = engineeringMetrics.totalIncidentsCreated
+                            const percentage = total > 0 ? (count / total) * 100 : 0
+
+                            return (
+                                <div className="engineering-severity-row" key={severity}>
+                                  <div className="engineering-severity-label">
+                                    <span className={`severity severity-${severity.toLowerCase()}`}>
+                                      <span className="severity-dot" />
+                                      {severity}
+                                    </span>
+                                    <strong>{count}</strong>
+                                  </div>
+                                  <div className="engineering-severity-track" aria-label={`${severity}: ${count} incidents`}>
+                                    <div className={`engineering-severity-fill severity-fill-${severity.toLowerCase()}`} style={{ width: `${percentage}%` }} />
+                                  </div>
+                                  <span className="engineering-severity-percentage">{percentage.toFixed(1)}%</span>
+                                </div>
+                            )
+                          })}
+                        </div>
+                      </>
+                  ) : (
+                      <p>No engineering metrics are available.</p>
                   )}
                 </section>
             ) : (
