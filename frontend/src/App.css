@@ -1828,3 +1828,401 @@
     margin-left: 16px;
   }
 }
+
+/* =========================================
+   MANAGEMENT TABLE PAGINATION
+   ========================================= */
+
+.management-pagination {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid #edf0f5;
+}
+
+.management-pagination > span {
+  color: #8793a5;
+  font-size: 11px;
+}
+
+.management-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.management-pagination-actions .pagination-button {
+  min-width: 76px;
+}
+
+.management-pagination-actions .pagination-button:not(:disabled):hover {
+  border-color: #b9c8f7;
+  color: #365bd0;
+  background: #f5f7ff;
+}
+
+/* =========================================
+   ACTIVITY FEED TIMELINE
+   ========================================= */
+
+.activity-list.activity-timeline {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 8px 24px 12px;
+  list-style: none;
+}
+
+.activity-timeline .activity-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 0 0 22px;
+  border: 0;
+}
+
+.activity-timeline .activity-item:first-child {
+  border-top: 0;
+}
+
+.activity-timeline .activity-item:not(:last-child)::before {
+  position: absolute;
+  top: 30px;
+  bottom: -1px;
+  left: 15px;
+  width: 2px;
+  background: #e7ebf3;
+  content: "";
+}
+
+.activity-timeline-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #dce5ff;
+  border-radius: 50%;
+  color: #4569dc;
+  background: #f0f4ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.activity-timeline .activity-item > div {
+  min-width: 0;
+  padding: 2px 0 16px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.activity-timeline .activity-item:last-child > div {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.activity-timeline .activity-item-heading {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 7px 16px;
+}
+
+.activity-timeline .activity-item-heading > div {
+  min-width: 0;
+}
+
+.activity-timeline .activity-item-heading strong {
+  display: block;
+  color: #26344b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.activity-event-type {
+  display: inline-flex;
+  margin-top: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: #63718a;
+  background: #f1f4f8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.activity-timeline .activity-incident {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.activity-timeline .activity-item-heading time {
+  flex: 0 0 auto;
+  font-size: 10px;
+  text-align: left;
+}
+
+.activity-timeline .activity-details {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Distinguish event markers without changing the event content. */
+.activity-event-incident_created .activity-timeline-marker {
+  border-color: #bde8d4;
+  color: #237752;
+  background: #effaf4;
+}
+
+.activity-event-status_changed .activity-timeline-marker,
+.activity-event-incident_assigned .activity-timeline-marker {
+  border-color: #dce5ff;
+  color: #4569dc;
+  background: #f0f4ff;
+}
+
+.activity-event-severity_changed .activity-timeline-marker {
+  border-color: #f5dfbd;
+  color: #a96b20;
+  background: #fff8eb;
+}
+
+.activity-event-incident_resolved .activity-timeline-marker {
+  border-color: #bde8d4;
+  color: #237752;
+  background: #effaf4;
+}
+
+.activity-pagination {
+  flex-wrap: wrap;
+  padding: 0 24px 20px;
+  color: #78859a;
+  font-size: 11px;
+}
+
+.activity-pagination .pagination-button {
+  min-height: 32px;
+}
+
+/* =========================================
+   SIDEBAR PROFILE AND SIGN-OUT
+   ========================================= */
+
+.profile {
+  min-width: 0;
+  gap: 9px;
+}
+
+.profile-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.profile-copy strong,
+.profile-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-copy strong {
+  max-width: 100%;
+}
+
+.logout-button {
+  flex: 0 0 auto;
+  margin-left: 0;
+  min-height: 30px;
+  padding: 0 9px;
+  border-color: #46536a;
+  color: #e5ebf5;
+  background: #1a2940;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.logout-button:hover {
+  border-color: #7185aa;
+  color: #fff;
+  background: #2a3c59;
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid #92aaff;
+  outline-offset: 2px;
+}
+
+/* =========================================
+   RESPONSIVE MANAGEMENT AND ACTIVITY UI
+   ========================================= */
+
+@media (max-width: 760px) {
+  .management-pagination {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .activity-list.activity-timeline {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .activity-pagination {
+    gap: 10px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .profile {
+    gap: 7px;
+  }
+
+  .logout-button {
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .management-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .management-pagination-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .activity-timeline .activity-item {
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .activity-timeline-marker {
+    width: 28px;
+    height: 28px;
+  }
+
+  .activity-timeline .activity-item:not(:last-child)::before {
+    left: 13px;
+  }
+
+  .activity-timeline .activity-item-heading {
+    flex-direction: column;
+  }
+
+  .activity-timeline .activity-item-heading time {
+    text-align: left;
+  }
+}
+
+/* Keep activity descriptions in the content column, beside the timeline marker. */
+.activity-list.activity-timeline .activity-item > .activity-details {
+  grid-column: 2;
+  min-width: 0;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+
+/* =========================================
+   INCIDENT DETAILS PAGE — REFINED LAYOUT
+   ========================================= */
+.incident-page-navigation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: #98a2b1;
+  font-size: 12px;
+}
+.incident-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  color: #40516b;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.incident-back-link:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.incident-back-link span { font-size: 16px; line-height: 1; }
+.incident-breadcrumb-current { color: #526078; font-weight: 600; }
+.incident-details-redesigned {
+  max-width: none;
+  margin: 0 0 22px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(15 23 42 / 3%);
+}
+.incident-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 27px 30px 25px;
+  border-bottom: 1px solid #edf0f5;
+}
+.incident-hero-copy { min-width: 0; flex: 1; }
+.incident-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 15px; }
+.incident-reference {
+  display: inline-flex; align-items: center; padding: 5px 9px;
+  border: 1px solid #dce5ff; border-radius: 6px;
+  color: #4564c5; background: #f1f5ff;
+  font-size: 11px; font-weight: 750; letter-spacing: .35px;
+}
+.incident-hero h1 { margin: 0; color: #19253a; font-size: clamp(23px, 2.4vw, 29px); line-height: 1.3; letter-spacing: -.7px; overflow-wrap: anywhere; }
+.incident-hero .incident-summary { margin: 9px 0 0; color: #718096; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.incident-hero-updated { display: grid; flex: 0 0 auto; gap: 6px; padding: 10px 13px; border: 1px solid #edf0f5; border-radius: 8px; background: #fafbfd; }
+.incident-hero-updated span { color: #8a96a8; font-size: 10px; }
+.incident-hero-updated strong { color: #536178; font-size: 11px; font-weight: 600; }
+.incident-detail-layout-redesigned { display: grid; grid-template-columns: minmax(240px, .75fr) minmax(0, 1.6fr); gap: 18px; align-items: stretch; margin: 0; padding: 20px; }
+.incident-action-card, .incident-metadata-card { min-width: 0; margin: 0; padding: 20px; border: 1px solid #e9edf3; border-radius: 10px; background: #fbfcfe; }
+.incident-action-card h2, .incident-assignment-card h2 { margin: 0 0 12px; color: #25334a; font-size: 14px; }
+.incident-action-card > p { color: #718096; font-size: 12px; }
+.incident-metadata-card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; padding: 10px 20px; border-top: 1px solid #e9edf3; }
+.incident-metadata-card .incident-metadata-item { padding: 14px 0; }
+.incident-metadata-card dt { color: #8a96a8; font-size: 10px; text-transform: uppercase; letter-spacing: .55px; }
+.incident-metadata-card dd { margin-top: 6px; color: #354258; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.incident-assignment-card { margin: 0 0 22px; padding: 22px 24px; border: 1px solid #e5eaf1; border-radius: 11px; background: #fff; }
+.incident-assignment-card form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.incident-assignment-card form label { width: 100%; color: #64748b; font-size: 11px; font-weight: 600; }
+.incident-assignment-card form select { min-width: min(360px, 100%); min-height: 40px; padding: 0 11px; border: 1px solid #dfe5ef; border-radius: 7px; color: #354258; background: #fff; font: inherit; font-size: 12px; }
+.incident-updates-panel, .incident-history-panel { max-width: none; margin: 0 0 22px; }
+@media (max-width: 850px) {
+  .incident-detail-layout-redesigned { grid-template-columns: minmax(0, 1fr); }
+  .incident-hero { flex-direction: column; }
+  .incident-hero-updated { width: 100%; }
+}
+@media (max-width: 600px) {
+  .incident-page-navigation { flex-wrap: wrap; }
+  .incident-hero { padding: 21px 18px; }
+  .incident-detail-layout-redesigned { padding: 13px; }
+  .incident-action-card, .incident-metadata-card { padding: 15px; }
+  .incident-metadata-card { grid-template-columns: minmax(0, 1fr); }
+  .incident-assignment-card { padding: 18px 15px; }
+  .incident-assignment-card form select, .incident-assignment-card form .primary-button { width: 100%; }
+}

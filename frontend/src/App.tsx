@@ -95,6 +95,8 @@ function App() {
 
   const [serviceSortOrder, setServiceSortOrder] =
       useState<'ASC' | 'DESC'>('ASC')
+  const [servicePage, setServicePage] = useState(0)
+  const servicePageSize = 10
 
   const [serviceActionLoadingId, setServiceActionLoadingId] =
       useState<number | null>(null)
@@ -224,6 +226,8 @@ function App() {
   const [usersError, setUsersError] = useState<string | null>(null)
   const [userStatusFilter, setUserStatusFilter] = useState<'ALL' | 'ACTIVE' | 'DEACTIVATED'>('ALL')
   const [userSortOrder, setUserSortOrder] = useState<'ASC' | 'DESC'>('ASC')
+  const [userPage, setUserPage] = useState(0)
+  const userPageSize = 10
   const [userActionLoadingId, setUserActionLoadingId] = useState<number | null>(null)
   const [userActionError, setUserActionError] = useState<string | null>(null)
   const [userActionSuccess, setUserActionSuccess] = useState<string | null>(null)
@@ -1121,24 +1125,28 @@ function App() {
     return (
         <main className="main-content">
           <section className="page-content">
-            <button
-                type="button"
-                className="secondary-button"
-                onClick={() => {
-                  setSelectedIncident(null)
-                  setDetailError(null)
-                  setIncidentUpdates([])
-                  setUpdatesError(null)
-                  setUpdateMessage('')
-                  setUpdateSubmitError(null)
-                  setUpdateSubmitSuccess(null)
-                  setIncidentHistory([])
-                  setHistoryError(null)
-                  navigate('/incidents')
-                }}
-            >
-              Back to incidents
-            </button>
+            <div className="incident-page-navigation">
+              <button
+                  type="button"
+                  className="incident-back-link"
+                  onClick={() => {
+                    setSelectedIncident(null)
+                    setDetailError(null)
+                    setIncidentUpdates([])
+                    setUpdatesError(null)
+                    setUpdateMessage('')
+                    setUpdateSubmitError(null)
+                    setUpdateSubmitSuccess(null)
+                    setIncidentHistory([])
+                    setHistoryError(null)
+                    navigate('/incidents')
+                  }}
+              >
+                <span aria-hidden="true">←</span> Incident queue
+              </button>
+              <span className="incident-breadcrumb-separator">/</span>
+              <span className="incident-breadcrumb-current">Incident details</span>
+            </div>
 
             {detailLoading && <p>Loading incident details...</p>}
 
@@ -1149,15 +1157,31 @@ function App() {
             )}
 
             {selectedIncident && (
-                <section className="incident-details">
-                  <p className="incident-id">{formatIncidentId(selectedIncident.id)}</p>
-                  <h1>{selectedIncident.title}</h1>
-                  <p>{selectedIncident.description}</p>
+                <section className="incident-details incident-details-redesigned">
+                  <div className="incident-hero">
+                    <div className="incident-hero-copy">
+                      <div className="incident-hero-meta">
+                        <span className="incident-reference">{formatIncidentId(selectedIncident.id)}</span>
+                        <span className={`status status-${selectedIncident.status.toLowerCase()}`}>
+                          {formatStatus(selectedIncident.status)}
+                        </span>
+                        <span className={`severity severity-${selectedIncident.severity.toLowerCase()}`}>
+                          <span className="severity-dot" /> {selectedIncident.severity}
+                        </span>
+                      </div>
+                      <h1>{selectedIncident.title}</h1>
+                      <p className="incident-summary">{selectedIncident.description}</p>
+                    </div>
+                    <div className="incident-hero-updated">
+                      <span>Last updated</span>
+                      <strong>{new Date(selectedIncident.updatedAt).toLocaleString()}</strong>
+                    </div>
+                  </div>
 
-                  <div className="incident-detail-layout">
+                  <div className="incident-detail-layout incident-detail-layout-redesigned">
                     {currentUser &&
                         (currentUser.role === 'ADMIN' || currentUser.role === 'RESPONDER') && (
-                            <section className="incident-transition-panel" aria-labelledby="transition-heading">
+                            <section className="incident-transition-panel incident-action-card" aria-labelledby="transition-heading">
                               <h2 id="transition-heading">Incident status</h2>
 
                               <p>
@@ -1213,7 +1237,7 @@ function App() {
                             </section>
                         )}
 
-                    <dl className="incident-metadata-grid">
+                    <dl className="incident-metadata-grid incident-metadata-card">
                       <div className="incident-metadata-item">
                         <dt>Status</dt>
                         <dd>{formatStatus(selectedIncident.status)}</dd>
@@ -1251,7 +1275,7 @@ function App() {
             {selectedIncident &&
                 currentUser &&
                 (currentUser.role === 'ADMIN' || currentUser.role === 'RESPONDER') && (
-                    <section className="incident-transition-panel" aria-labelledby="assignment-heading">
+                    <section className="incident-transition-panel incident-assignment-card" aria-labelledby="assignment-heading">
                       <h2 id="assignment-heading">Assign incident</h2>
 
                       {assigneesLoading ? (
@@ -1490,6 +1514,9 @@ function App() {
         const comparison = first.displayName.localeCompare(second.displayName)
         return userSortOrder === 'ASC' ? comparison : -comparison
       })
+  const paginatedUsers = filteredUsers.slice(userPage * userPageSize, (userPage + 1) * userPageSize)
+  const userTotalPages = Math.ceil(filteredUsers.length / userPageSize)
+
   const filteredServices = [...services]
       .filter(service => {
         if (serviceStatusFilter === 'ACTIVE') {
@@ -1509,6 +1536,11 @@ function App() {
             ? comparison
             : -comparison
       })
+  const paginatedServices = filteredServices.slice(
+      servicePage * servicePageSize,
+      (servicePage + 1) * servicePageSize,
+  )
+  const serviceTotalPages = Math.ceil(filteredServices.length / servicePageSize)
   const metrics = [
     {
       label: 'Open incidents',
@@ -1617,14 +1649,6 @@ function App() {
           </nav>
 
           <div className="sidebar-bottom">
-            <div className="environment-card">
-              <span className="environment-dot" />
-              <div>
-                <strong>Development</strong>
-                <small>Local environment</small>
-              </div>
-            </div>
-
             <div className="profile">
               <div className="avatar">DH</div>
               <div className="profile-copy">
@@ -1656,11 +1680,7 @@ function App() {
             </div>
 
             <div className="topbar-right">
-            <span className="environment-badge">
-              <span className="environment-dot" />
-              Local environment
-            </span>
-              <div className="avatar top-avatar">DH</div>
+              <div className="avatar top-avatar" aria-label="DevOpsHub">DH</div>
             </div>
           </header>
 
@@ -1836,7 +1856,7 @@ function App() {
                           <select
                               id="user-status-filter"
                               value={userStatusFilter}
-                              onChange={(event) => setUserStatusFilter(event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED')}
+                              onChange={(event) => { setUserStatusFilter(event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED'); setUserPage(0) }}
                           >
                             <option value="ALL">All users</option>
                             <option value="ACTIVE">Active</option>
@@ -1848,7 +1868,7 @@ function App() {
                           <select
                               id="user-sort-order"
                               value={userSortOrder}
-                              onChange={(event) => setUserSortOrder(event.target.value as 'ASC' | 'DESC')}
+                              onChange={(event) => { setUserSortOrder(event.target.value as 'ASC' | 'DESC'); setUserPage(0) }}
                           >
                             <option value="ASC">A to Z</option>
                             <option value="DESC">Z to A</option>
@@ -1883,7 +1903,7 @@ function App() {
                               </tr>
                               </thead>
                               <tbody>
-                              {filteredUsers.map((user) => (
+                              {paginatedUsers.map((user) => (
                                   <tr key={user.id}>
                                     <td>{user.displayName}</td>
                                     <td>{user.email}</td>
@@ -1914,6 +1934,21 @@ function App() {
                               ))}
                               </tbody>
                             </table>
+                          </div>
+                      )}
+                      {!usersLoading && !usersError && filteredUsers.length > 0 && (
+                          <div className="management-pagination">
+                            <span>
+                              Showing {userPage * userPageSize + 1}–
+                              {Math.min((userPage + 1) * userPageSize, filteredUsers.length)} of {filteredUsers.length} users
+                            </span>
+                            <div className="management-pagination-actions">
+                              <button className="pagination-button" type="button" disabled={userPage === 0}
+                                      onClick={() => setUserPage(page => Math.max(0, page - 1))}>Previous</button>
+                              <span>Page {userPage + 1} of {userTotalPages}</span>
+                              <button className="pagination-button" type="button" disabled={userPage + 1 >= userTotalPages}
+                                      onClick={() => setUserPage(page => page + 1)}>Next</button>
+                            </div>
                           </div>
                       )}
                     </section>
@@ -2010,11 +2045,12 @@ function App() {
                       <select
                           id="service-status-filter"
                           value={serviceStatusFilter}
-                          onChange={event =>
-                              setServiceStatusFilter(
-                                  event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED'
-                              )
-                          }
+                          onChange={event => {
+                            setServiceStatusFilter(
+                                event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED'
+                            )
+                            setServicePage(0)
+                          }}
                       >
                         <option value="ALL">All services</option>
                         <option value="ACTIVE">Active</option>
@@ -2028,9 +2064,10 @@ function App() {
                       <select
                           id="service-sort-order"
                           value={serviceSortOrder}
-                          onChange={event =>
-                              setServiceSortOrder(event.target.value as 'ASC' | 'DESC')
-                          }
+                          onChange={event => {
+                            setServiceSortOrder(event.target.value as 'ASC' | 'DESC')
+                            setServicePage(0)
+                          }}
                       >
                         <option value="ASC">A to Z</option>
                         <option value="DESC">Z to A</option>
@@ -2064,7 +2101,7 @@ function App() {
                           </thead>
 
                           <tbody>
-                          {filteredServices.map(service => (
+                          {paginatedServices.map(service => (
                               <tr key={service.id}>
                                 <td>{service.name}</td>
 
@@ -2116,8 +2153,22 @@ function App() {
                         </table>
                       </div>
                   )}
-
-                  </section>
+                  {!servicesLoading && !servicesError && filteredServices.length > 0 && (
+                      <div className="management-pagination">
+                        <span>
+                          Showing {servicePage * servicePageSize + 1}–
+                          {Math.min((servicePage + 1) * servicePageSize, filteredServices.length)} of {filteredServices.length} services
+                        </span>
+                        <div className="management-pagination-actions">
+                          <button className="pagination-button" type="button" disabled={servicePage === 0}
+                                  onClick={() => setServicePage(page => Math.max(0, page - 1))}>Previous</button>
+                          <span>Page {servicePage + 1} of {serviceTotalPages}</span>
+                          <button className="pagination-button" type="button" disabled={servicePage + 1 >= serviceTotalPages}
+                                  onClick={() => setServicePage(page => page + 1)}>Next</button>
+                        </div>
+                      </div>
+                  )}
+                </section>
             ) : activeView === 'activity' ? (
                 <section className="incidents-panel">
                   <div className="panel-heading">
@@ -2152,14 +2203,18 @@ function App() {
                       </div>
                   ) : (
                       <>
-                        <ol className="activity-list">
+                        <ol className="activity-list activity-timeline">
                           {activityEvents.map((event) => (
-                              <li className="activity-item" key={event.id}>
+                              <li className={`activity-item activity-event-${event.type.toLowerCase()}`} key={event.id}>
+                                <span className="activity-timeline-marker" aria-hidden="true">
+                                  {event.type === 'INCIDENT_CREATED' ? '+' : event.type === 'INCIDENT_ASSIGNED' ? '↗' : event.type === 'STATUS_CHANGED' ? '⇄' : event.type === 'SEVERITY_CHANGED' ? '!' : '✎'}
+                                </span>
                                 <div className="activity-item-heading">
                                   <div>
                                     <strong>
                                       {formatHistoryType(event.type)}
                                     </strong>
+                                    <span className="activity-event-type">{event.type.replaceAll('_', ' ')}</span>
                                     <p className="activity-incident">
                                       {formatIncidentId(event.incidentId)} ·{' '}
                                       {event.incidentTitle}
