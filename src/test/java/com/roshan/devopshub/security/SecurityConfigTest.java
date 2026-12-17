@@ -178,7 +178,7 @@ class SecurityConfigTest {
         when(user.getId()).thenReturn(1L);
         when(user.getRole()).thenReturn(UserRole.VIEWER);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-
+        when(user.isActive()).thenReturn(true);
         mockMvc.perform(get("/test/security/current-role")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -275,6 +275,7 @@ class SecurityConfigTest {
         User user = mock(User.class);
         when(user.getId()).thenReturn(userId);
         when(user.getRole()).thenReturn(databaseRole);
+        when(user.isActive()).thenReturn(true);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     }
     private void stubEmptyActivityPage() {
@@ -546,7 +547,7 @@ class SecurityConfigTest {
         when(user.getCreatedAt())
                 .thenReturn(java.time.Instant.parse("2026-01-01T00:00:00Z"));
         when(userRepository.findById(31L)).thenReturn(java.util.Optional.of(user));
-
+        when(user.isActive()).thenReturn(true);
         mockMvc.perform(get("/api/users/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -963,7 +964,7 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
 
-        verify(userRepository).findByRoleInOrderByDisplayNameAsc(
+        verify(userRepository).findByRoleInAndActiveTrueOrderByDisplayNameAsc(
                 List.of(UserRole.ADMIN, UserRole.RESPONDER)
         );
     }

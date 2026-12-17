@@ -33,6 +33,8 @@ import {
   createService,
   getUsers,
   createUser,
+  deactivateUser,
+  reactivateUser,
   type CreateUserRequest,
   type UserRole,
 } from './api/devopsHubApi'
@@ -203,6 +205,11 @@ function App() {
   const [users, setUsers] = useState<CurrentUser[]>([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [usersError, setUsersError] = useState<string | null>(null)
+  const [userStatusFilter, setUserStatusFilter] = useState<'ALL' | 'ACTIVE' | 'DEACTIVATED'>('ALL')
+  const [userSortOrder, setUserSortOrder] = useState<'ASC' | 'DESC'>('ASC')
+  const [userActionLoadingId, setUserActionLoadingId] = useState<number | null>(null)
+  const [userActionError, setUserActionError] = useState<string | null>(null)
+  const [userActionSuccess, setUserActionSuccess] = useState<string | null>(null)
 
   const [showUserForm, setShowUserForm] = useState(false)
   const [userFormError, setUserFormError] = useState<string | null>(null)
@@ -821,6 +828,35 @@ function App() {
     }
   }
 
+  async function handleUserStatusChange(user: CurrentUser) {
+    if (userActionLoadingId !== null) return
+
+    setUserActionError(null)
+    setUserActionSuccess(null)
+    setUserActionLoadingId(user.id)
+
+    try {
+      const updatedUser = user.active
+          ? await deactivateUser(user.id)
+          : await reactivateUser(user.id)
+
+      setUsers((currentUsers) =>
+          currentUsers.map((existingUser) =>
+              existingUser.id === updatedUser.id ? updatedUser : existingUser,
+          ),
+      )
+      setUserActionSuccess(
+          `${updatedUser.displayName} has been ${updatedUser.active ? 'reactivated' : 'deactivated'} successfully.`,
+      )
+    } catch (err) {
+      setUserActionError(
+          err instanceof Error ? err.message : 'Unable to update the user account status.',
+      )
+    } finally {
+      setUserActionLoadingId(null)
+    }
+  }
+
   async function handleCreateUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setUserFormError(null)
@@ -1394,6 +1430,17 @@ function App() {
     )
   }
 
+  const filteredUsers = users
+      .filter((user) => {
+        if (userStatusFilter === 'ACTIVE') return user.active
+        if (userStatusFilter === 'DEACTIVATED') return !user.active
+        return true
+      })
+      .sort((first, second) => {
+        const comparison = first.displayName.localeCompare(second.displayName)
+        return userSortOrder === 'ASC' ? comparison : -comparison
+      })
+
   const metrics = [
     {
       label: 'Open incidents',
@@ -1705,20 +1752,55 @@ function App() {
                           <h2>Registered users</h2>
                           <p>Manage the accounts and roles that can access DevOpsHub.</p>
                         </div>
-                        <span>{users.length} {users.length === 1 ? 'user' : 'users'}</span>
+                        <span>{filteredUsers.length} of {users.length} users</span>
+                      </div>
+
+                      {userActionSuccess && (
+                          <div className="success-banner user-action-message" role="status">{userActionSuccess}</div>
+                      )}
+                      {userActionError && (
+                          <div className="error-banner user-action-message" role="alert">{userActionError}</div>
+                      )}
+
+                      <div className="user-management-toolbar">
+                        <div className="user-filter-control">
+                          <label htmlFor="user-status-filter">Account status</label>
+                          <select
+                              id="user-status-filter"
+                              value={userStatusFilter}
+                              onChange={(event) => setUserStatusFilter(event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED')}
+                          >
+                            <option value="ALL">All users</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="DEACTIVATED">Deactivated</option>
+                          </select>
+                        </div>
+                        <div className="user-filter-control">
+                          <label htmlFor="user-sort-order">Sort by name</label>
+                          <select
+                              id="user-sort-order"
+                              value={userSortOrder}
+                              onChange={(event) => setUserSortOrder(event.target.value as 'ASC' | 'DESC')}
+                          >
+                            <option value="ASC">A to Z</option>
+                            <option value="DESC">Z to A</option>
+                          </select>
+                        </div>
                       </div>
 
                       {usersLoading ? (
-                          <p role="status">Loading users…</p>
+                          <p role="status" className="user-table-message">Loading users…</p>
                       ) : usersError ? (
-                          <div className="error-banner" role="alert">
+                          <div className="error-banner user-action-message" role="alert">
                             <span>{usersError}</span>
                             <button className="secondary-button" type="button" onClick={() => void loadUsers()}>
                               Retry
                             </button>
                           </div>
-                      ) : users.length === 0 ? (
-                          <p>No users were found.</p>
+                      ) : filteredUsers.length === 0 ? (
+                          <p className="user-table-message">
+                            {users.length === 0 ? 'No users were found.' : 'No users match the selected status.'}
+                          </p>
                       ) : (
                           <div className="table-scroll">
                             <table className="incident-table">
@@ -1727,16 +1809,39 @@ function App() {
                                 <th>USER</th>
                                 <th>EMAIL</th>
                                 <th>ROLE</th>
+                                <th>STATUS</th>
                                 <th>CREATED</th>
+                                <th>ACTION</th>
                               </tr>
                               </thead>
                               <tbody>
-                              {users.map((user) => (
+                              {filteredUsers.map((user) => (
                                   <tr key={user.id}>
                                     <td>{user.displayName}</td>
                                     <td>{user.email}</td>
                                     <td>{user.role}</td>
+                                    <td>
+                                        <span className={`user-status-badge ${user.active ? 'user-status-active' : 'user-status-deactivated'}`}>
+                                          {user.active ? 'Active' : 'Deactivated'}
+                                        </span>
+                                    </td>
                                     <td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</td>
+                                    <td>
+                                      {user.id === currentUser?.id ? (
+                                          <span className="user-self-label">Current account</span>
+                                      ) : (
+                                          <button
+                                              type="button"
+                                              className={`user-status-action ${user.active ? 'user-deactivate-button' : 'user-reactivate-button'}`}
+                                              disabled={userActionLoadingId !== null}
+                                              onClick={() => void handleUserStatusChange(user)}
+                                          >
+                                            {userActionLoadingId === user.id
+                                                ? 'Updating…'
+                                                : user.active ? 'Deactivate' : 'Reactivate'}
+                                          </button>
+                                      )}
+                                    </td>
                                   </tr>
                               ))}
                               </tbody>
@@ -2297,5 +2402,4 @@ function App() {
       </div>
   )
 }
-
 export default App

@@ -84,12 +84,12 @@ export interface IncidentPage {
 
 export interface CurrentUser {
     id: number
-    email: string
     displayName: string
+    email: string
     role: UserRole
     createdAt: string
+    active: boolean
 }
-
 export type AssignableUser = Pick<
     CurrentUser,
     'id' | 'email' | 'displayName' | 'role'
@@ -332,8 +332,19 @@ export function createUser(
 export function getAssignableUsers(): Promise<AssignableUser[]> {
     return request<AssignableUser[]>('/users/assignable')
 }
+
+export function deactivateUser(userId: number): Promise<CurrentUser> {
+    return request<CurrentUser>(`/users/${userId}`, {
+        method: 'DELETE',
+    })
+}
 export function getUsers(): Promise<CurrentUser[]> {
     return request<CurrentUser[]>('/users')
+}
+export function reactivateUser(userId: number): Promise<CurrentUser> {
+    return request<CurrentUser>(`/users/${userId}/reactivate`, {
+        method: 'POST',
+    })
 }
 export function getIncidents(
     page = 0,
@@ -442,3 +453,4 @@ export function getIncidentHistory(
 export function getDashboardSummary(): Promise<DashboardSummary> {
     return request<DashboardSummary>('/dashboard/summary')
 }
+

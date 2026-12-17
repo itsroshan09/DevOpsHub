@@ -41,4 +41,23 @@ public class UserController {
     public List<UserResponse> getAllUsers() {
         return userService.getAllUsers();
     }
+
+    @DeleteMapping("/{id}")
+    public UserResponse deactivateUser(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        Long actorId = Long.valueOf(authentication.getName());
+
+        return userService.deactivateUser(id, actorId);
+    }
+
+    @PostMapping("/{id}/reactivate")
+    public UserResponse reactivateUser(
+            @PathVariable Long id
+    ) {
+        return userService.reactivateUser(id);
+    }
+
+
 }

@@ -17,7 +17,7 @@ import com.roshan.devopshub.auth.InvalidCredentialsException;
 import com.roshan.devopshub.service.DuplicateServiceNameException;
 import com.roshan.devopshub.service.ServiceNotFoundException;
 import com.roshan.devopshub.user.UserNotFoundException;import com.roshan.devopshub.auth.InvalidRefreshTokenException;
-
+import com.roshan.devopshub.user.UserManagementConflictException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -172,6 +172,21 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+    @ExceptionHandler(UserManagementConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserManagementConflict(
+            UserManagementConflictException exception) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                Instant.now(),
+                HttpStatus.CONFLICT.value(),
+                "User management conflict",
+                List.of(exception.getMessage())
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(response);
     }
 }

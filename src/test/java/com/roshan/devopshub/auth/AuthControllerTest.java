@@ -61,7 +61,7 @@ class AuthControllerTest {
                         "test@example.com",
                         "Test User",
                         UserRole.VIEWER,
-                        Instant.parse("2026-01-01T00:00:00Z")
+                        Instant.parse("2026-01-01T00:00:00Z"),true
                 ));
 
         mockMvc.perform(post("/api/auth/register")

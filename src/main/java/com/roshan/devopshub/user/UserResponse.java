@@ -1,4 +1,3 @@
-
 package com.roshan.devopshub.user;
 
 import java.time.Instant;
@@ -8,7 +7,8 @@ public record UserResponse(
         String email,
         String displayName,
         UserRole role,
-        Instant createdAt
+        Instant createdAt,
+        boolean active
 ) {
     public static UserResponse from(User user) {
         return new UserResponse(
@@ -16,7 +16,8 @@ public record UserResponse(
                 user.getEmail(),
                 user.getDisplayName(),
                 user.getRole(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                user.isActive()
         );
     }
 }

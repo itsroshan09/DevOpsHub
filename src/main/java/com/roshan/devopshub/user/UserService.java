@@ -1,10 +1,13 @@
+
 package com.roshan.devopshub.user;
 
 import com.roshan.devopshub.auth.EmailAlreadyExistsException;
+import com.roshan.devopshub.auth.RefreshTokenRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,13 +16,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            RefreshTokenRepository refreshTokenRepository
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     @Transactional
@@ -57,18 +63,70 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> getAssignableUsers() {
         return userRepository
-                .findByRoleInOrderByDisplayNameAsc(
+                .findByRoleInAndActiveTrueOrderByDisplayNameAsc(
                         List.of(UserRole.ADMIN, UserRole.RESPONDER)
                 )
                 .stream()
                 .map(UserResponse::from)
                 .toList();
     }
+
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
         return userRepository.findAllByOrderByDisplayNameAsc()
                 .stream()
                 .map(UserResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public UserResponse deactivateUser(Long userId, Long actorId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        if (!user.isActive()) {
+            return UserResponse.from(user);
+        }
+
+        if (userId.equals(actorId)) {
+            throw new UserManagementConflictException(
+                    "You cannot deactivate your own account."
+            );
+        }
+
+        if (user.getRole() == UserRole.ADMIN) {
+
+            List<User> activeAdmins =
+                    userRepository.findActiveAdminsForUpdate();
+
+            if (activeAdmins.size() <= 1) {
+                throw new UserManagementConflictException(
+                        "The last active administrator cannot be deactivated."
+                );
+            }
+        }
+
+        user.deactivate();
+
+        refreshTokenRepository.revokeAllActiveByUserId(
+                userId,
+                Instant.now()
+        );
+
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public UserResponse reactivateUser(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        if (!user.isActive()) {
+            user.reactivate();
+        }
+
+        return UserResponse.from(user);
     }
 }

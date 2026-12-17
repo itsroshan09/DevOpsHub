@@ -62,7 +62,8 @@ public class AuthService {
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(InvalidCredentialsException::new);
 
-        if (user.getPasswordHash() == null
+        if (!user.isActive()
+                || user.getPasswordHash() == null
                 || !passwordEncoder.matches(
                 request.password(), user.getPasswordHash())) {
             throw new InvalidCredentialsException();

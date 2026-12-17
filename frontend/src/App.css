@@ -1724,3 +1724,107 @@
   margin-top: 24px;
   font-size: 13px;
 }
+/* User management */
+.user-management-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  padding: 0 24px 18px;
+}
+
+.user-filter-control {
+  display: grid;
+  gap: 7px;
+}
+
+.user-filter-control label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.user-filter-control select {
+  min-width: 150px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #e2e7ef;
+  border-radius: 7px;
+  color: #354258;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.user-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.user-status-active {
+  color: #258561;
+  background: #e9f8f1;
+}
+
+.user-status-deactivated {
+  color: #9f3540;
+  background: #fff0f1;
+}
+
+.user-status-action {
+  min-height: 31px;
+  padding: 0 10px;
+  border: 1px solid #e2e7ef;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-deactivate-button {
+  color: #b42318;
+  border-color: #f0c7ca;
+}
+
+.user-reactivate-button {
+  color: #237752;
+  border-color: #bde8d4;
+}
+
+.user-status-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.user-self-label {
+  color: #8995a8;
+  font-size: 10px;
+}
+
+.user-action-message {
+  margin: 0 24px 16px;
+}
+
+.user-table-message {
+  padding: 20px 24px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .user-management-toolbar {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .user-action-message {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+}

@@ -94,8 +94,12 @@ public class RefreshTokenService {
         }
 
         User user = current.getUser();
-        current.revoke();
 
+        if (!user.isActive()) {
+            throw new InvalidRefreshTokenException();
+        }
+
+        current.revoke();
         String replacement = create(user);
 
         log.debug(

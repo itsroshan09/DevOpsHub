@@ -45,7 +45,7 @@ class UserControllerTest {
                         "test@example.com",
                         "Test User",
                         UserRole.VIEWER,
-                        Instant.parse("2026-01-01T00:00:00Z")
+                        Instant.parse("2026-01-01T00:00:00Z"),true
                 ));
 
         mockMvc.perform(get("/api/users/me")
@@ -87,14 +87,14 @@ class UserControllerTest {
                                 "admin@example.com",
                                 "Admin User",
                                 UserRole.ADMIN,
-                                Instant.parse("2026-01-01T00:00:00Z")
+                                Instant.parse("2026-01-01T00:00:00Z"),true
                         ),
                         new UserResponse(
                                 3L,
                                 "responder@example.com",
                                 "Responder User",
                                 UserRole.RESPONDER,
-                                Instant.parse("2026-01-02T00:00:00Z")
+                                Instant.parse("2026-01-02T00:00:00Z"),true
                         )
                 ));
 
