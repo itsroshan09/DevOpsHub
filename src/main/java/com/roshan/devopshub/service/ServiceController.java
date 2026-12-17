@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
+import org.springframework.web.bind.annotation.DeleteMapping;
 @RestController
 @RequestMapping("/api/services")
 public class ServiceController {
@@ -40,4 +40,15 @@ public class ServiceController {
     public ServiceResponse getServiceById(@PathVariable Long id) {
         return serviceManagementService.getServiceById(id);
     }
+
+    @DeleteMapping("/{id}")
+    public ServiceResponse deactivateService(@PathVariable Long id) {
+        return serviceManagementService.deactivateService(id);
+    }
+
+    @PostMapping("/{id}/reactivate")
+    public ServiceResponse reactivateService(@PathVariable Long id) {
+        return serviceManagementService.reactivateService(id);
+    }
+
 }

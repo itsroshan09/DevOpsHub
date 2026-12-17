@@ -19,7 +19,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import org.springframework.dao.DataIntegrityViolationException;
-import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException;import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class ServiceManagementServiceTest {
@@ -172,6 +173,88 @@ class ServiceManagementServiceTest {
                 () -> serviceManagementService.createService(
                         new ServiceCreateRequest(name, "Payments")
                 )
+        );
+    }
+
+    @Test
+    void deactivateServiceChangesActiveStatusToFalse() {
+        Service service = new Service("Payments API", "Payment processing");
+
+        when(serviceRepository.findById(1L))
+                .thenReturn(Optional.of(service));
+
+        ServiceResponse response =
+                serviceManagementService.deactivateService(1L);
+
+        assertFalse(service.isActive());
+        assertFalse(response.active());
+
+        verify(serviceRepository).findById(1L);
+    }
+
+    @Test
+    void deactivateServiceIsIdempotent() {
+        Service service = new Service("Payments API", "Payment processing");
+        service.deactivate();
+
+        when(serviceRepository.findById(1L))
+                .thenReturn(Optional.of(service));
+
+        ServiceResponse response =
+                serviceManagementService.deactivateService(1L);
+
+        assertFalse(response.active());
+        assertFalse(service.isActive());
+    }
+
+    @Test
+    void reactivateServiceChangesActiveStatusToTrue() {
+        Service service = new Service("Payments API", "Payment processing");
+        service.deactivate();
+
+        when(serviceRepository.findById(1L))
+                .thenReturn(Optional.of(service));
+
+        ServiceResponse response =
+                serviceManagementService.reactivateService(1L);
+
+        assertTrue(service.isActive());
+        assertTrue(response.active());
+    }
+
+    @Test
+    void reactivateServiceIsIdempotent() {
+        Service service = new Service("Payments API", "Payment processing");
+
+        when(serviceRepository.findById(1L))
+                .thenReturn(Optional.of(service));
+
+        ServiceResponse response =
+                serviceManagementService.reactivateService(1L);
+
+        assertTrue(response.active());
+        assertTrue(service.isActive());
+    }
+
+    @Test
+    void deactivateServiceThrowsWhenServiceDoesNotExist() {
+        when(serviceRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ServiceNotFoundException.class,
+                () -> serviceManagementService.deactivateService(99L)
+        );
+    }
+
+    @Test
+    void reactivateServiceThrowsWhenServiceDoesNotExist() {
+        when(serviceRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ServiceNotFoundException.class,
+                () -> serviceManagementService.reactivateService(99L)
         );
     }
 

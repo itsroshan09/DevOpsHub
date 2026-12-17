@@ -158,6 +158,17 @@ public class SecurityConfig {
                                         HttpMethod.DELETE,
                                         "/api/users/*"
                                 ).hasRole("ADMIN")
+                                // Deactivate services: ADMIN only
+                                .requestMatchers(
+                                        HttpMethod.DELETE,
+                                        "/api/services/*"
+                                ).hasRole("ADMIN")
+
+// Reactivate services: ADMIN only
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/services/*/reactivate"
+                                ).hasRole("ADMIN")
 
 // Reactivate users: ADMIN only
                                 .requestMatchers(

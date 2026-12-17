@@ -7,6 +7,7 @@ public record ServiceResponse(
         String name,
         String description,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean active
 ) {
 }

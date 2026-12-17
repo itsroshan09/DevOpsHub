@@ -388,7 +388,7 @@ class SecurityConfigTest {
                         "Payments",
                         "Payment processing",
                         java.time.Instant.parse("2026-01-01T10:00:00Z"),
-                        java.time.Instant.parse("2026-01-01T10:00:00Z")
+                        java.time.Instant.parse("2026-01-01T10:00:00Z"),true
                 ));
 
         mockMvc.perform(post("/api/services")
@@ -511,7 +511,7 @@ class SecurityConfigTest {
                 "Payments",
                 "Payment processing",
                 java.time.Instant.parse("2026-01-01T10:00:00Z"),
-                java.time.Instant.parse("2026-01-01T10:00:00Z")
+                java.time.Instant.parse("2026-01-01T10:00:00Z"),true
         );
 
         when(serviceManagementService.getServiceById(1L))

@@ -37,6 +37,8 @@ import {
   reactivateUser,
   type CreateUserRequest,
   type UserRole,
+  deactivateService,
+  reactivateService,
 } from './api/devopsHubApi'
 
 function formatStatus(status: Incident['status']): string {
@@ -84,9 +86,24 @@ function App() {
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [createTitle, setCreateTitle] = useState('')
   const [createDescription, setCreateDescription] = useState('')
+
   const [createSeverity, setCreateSeverity] =
       useState<IncidentSeverity>('MEDIUM')
   const [services, setServices] = useState<Service[]>([])
+  const [serviceStatusFilter, setServiceStatusFilter] =
+      useState<'ALL' | 'ACTIVE' | 'DEACTIVATED'>('ALL')
+
+  const [serviceSortOrder, setServiceSortOrder] =
+      useState<'ASC' | 'DESC'>('ASC')
+
+  const [serviceActionLoadingId, setServiceActionLoadingId] =
+      useState<number | null>(null)
+
+  const [serviceActionError, setServiceActionError] =
+      useState<string | null>(null)
+
+  const [serviceActionSuccess, setServiceActionSuccess] =
+      useState<string | null>(null)
   const [showServiceForm, setShowServiceForm] = useState(false)
   const [serviceName, setServiceName] = useState('')
   const [serviceDescription, setServiceDescription] = useState('')
@@ -527,6 +544,39 @@ function App() {
       )
     } finally {
       setServiceSubmitting(false)
+    }
+  }
+
+  async function handleServiceStatusChange(service: Service) {
+    setServiceActionError(null)
+    setServiceActionSuccess(null)
+
+    setServiceActionLoadingId(service.id)
+
+    try {
+      const updatedService = service.active
+          ? await deactivateService(service.id)
+          : await reactivateService(service.id)
+
+      setServices(current =>
+          current.map(item =>
+              item.id === updatedService.id ? updatedService : item
+          )
+      )
+
+      setServiceActionSuccess(
+          service.active
+              ? `${service.name} deactivated successfully.`
+              : `${service.name} reactivated successfully.`
+      )
+    } catch (err) {
+      setServiceActionError(
+          err instanceof Error
+              ? err.message
+              : 'Unable to update service status.'
+      )
+    } finally {
+      setServiceActionLoadingId(null)
     }
   }
   async function handleAddIncidentUpdate(event: FormEvent<HTMLFormElement>) {
@@ -1440,7 +1490,25 @@ function App() {
         const comparison = first.displayName.localeCompare(second.displayName)
         return userSortOrder === 'ASC' ? comparison : -comparison
       })
+  const filteredServices = [...services]
+      .filter(service => {
+        if (serviceStatusFilter === 'ACTIVE') {
+          return service.active
+        }
 
+        if (serviceStatusFilter === 'DEACTIVATED') {
+          return !service.active
+        }
+
+        return true
+      })
+      .sort((a, b) => {
+        const comparison = a.name.localeCompare(b.name)
+
+        return serviceSortOrder === 'ASC'
+            ? comparison
+            : -comparison
+      })
   const metrics = [
     {
       label: 'Open incidents',
@@ -1917,18 +1985,71 @@ function App() {
                   <div className="panel-heading">
                     <div>
                       <h2>Registered services</h2>
-                      <p>Services associated with your engineering incidents.</p>
+                      <p>Manage services associated with your engineering incidents.</p>
+                    </div>
+
+                    <span>{filteredServices.length} of {services.length} services</span>
+                  </div>
+
+                  {serviceActionSuccess && (
+                      <div className="success-banner" role="status">
+                        {serviceActionSuccess}
+                      </div>
+                  )}
+
+                  {serviceActionError && (
+                      <div className="error-banner" role="alert">
+                        {serviceActionError}
+                      </div>
+                  )}
+
+                  <div className="user-management-toolbar">
+                    <div className="user-filter-control">
+                      <label htmlFor="service-status-filter">Service status</label>
+
+                      <select
+                          id="service-status-filter"
+                          value={serviceStatusFilter}
+                          onChange={event =>
+                              setServiceStatusFilter(
+                                  event.target.value as 'ALL' | 'ACTIVE' | 'DEACTIVATED'
+                              )
+                          }
+                      >
+                        <option value="ALL">All services</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="DEACTIVATED">Deactivated</option>
+                      </select>
+                    </div>
+
+                    <div className="user-filter-control">
+                      <label htmlFor="service-sort-order">Sort by name</label>
+
+                      <select
+                          id="service-sort-order"
+                          value={serviceSortOrder}
+                          onChange={event =>
+                              setServiceSortOrder(event.target.value as 'ASC' | 'DESC')
+                          }
+                      >
+                        <option value="ASC">A to Z</option>
+                        <option value="DESC">Z to A</option>
+                      </select>
                     </div>
                   </div>
 
                   {servicesLoading ? (
-                      <p>Loading services...</p>
+                      <p role="status">Loading services...</p>
                   ) : servicesError ? (
                       <div className="error-banner" role="alert">
                         {servicesError}
                       </div>
-                  ) : services.length === 0 ? (
-                      <p>No services have been registered yet.</p>
+                  ) : filteredServices.length === 0 ? (
+                      <p>
+                        {services.length === 0
+                            ? 'No services have been registered yet.'
+                            : 'No services match the selected status.'}
+                      </p>
                   ) : (
                       <div className="table-scroll">
                         <table className="incident-table">
@@ -1936,26 +2057,67 @@ function App() {
                           <tr>
                             <th>SERVICE</th>
                             <th>DESCRIPTION</th>
+                            <th>STATUS</th>
                             <th>CREATED</th>
+                            {currentUser?.role === 'ADMIN' && <th>ACTION</th>}
                           </tr>
                           </thead>
+
                           <tbody>
-                          {services.map((service) => (
+                          {filteredServices.map(service => (
                               <tr key={service.id}>
                                 <td>{service.name}</td>
+
                                 <td>{service.description || '—'}</td>
+
+                                <td>
+                        <span
+                            className={`user-status-badge ${
+                                service.active
+                                    ? 'user-status-active'
+                                    : 'user-status-deactivated'
+                            }`}
+                        >
+                            {service.active ? 'Active' : 'Deactivated'}
+                        </span>
+                                </td>
+
                                 <td>
                                   {service.createdAt
                                       ? new Date(service.createdAt).toLocaleDateString()
                                       : '—'}
                                 </td>
+
+                                {currentUser?.role === 'ADMIN' && (
+                                    <td>
+                                      <button
+                                          type="button"
+                                          className={`user-status-action ${
+                                              service.active
+                                                  ? 'user-deactivate-button'
+                                                  : 'user-reactivate-button'
+                                          }`}
+                                          disabled={serviceActionLoadingId !== null}
+                                          onClick={() =>
+                                              void handleServiceStatusChange(service)
+                                          }
+                                      >
+                                        {serviceActionLoadingId === service.id
+                                            ? 'Updating...'
+                                            : service.active
+                                                ? 'Deactivate'
+                                                : 'Reactivate'}
+                                      </button>
+                                    </td>
+                                )}
                               </tr>
                           ))}
                           </tbody>
                         </table>
                       </div>
                   )}
-                </section>
+
+                  </section>
             ) : activeView === 'activity' ? (
                 <section className="incidents-panel">
                   <div className="panel-heading">
@@ -2150,11 +2312,13 @@ function App() {
                               disabled={createLoading || servicesLoading}
                           >
                             <option value="">No service associated</option>
-                            {services.map((service) => (
-                                <option key={service.id} value={service.id}>
-                                  {service.name}
-                                </option>
-                            ))}
+                            {services
+                                .filter(service => service.active)
+                                .map(service => (
+                                    <option key={service.id} value={service.id}>
+                                      {service.name}
+                                    </option>
+                                ))}
                           </select>
                           {servicesLoading && <small className="field-hint">Loading services…</small>}
                           {servicesError && (

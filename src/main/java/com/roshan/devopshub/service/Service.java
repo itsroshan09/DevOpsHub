@@ -38,6 +38,10 @@ public class Service {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
+
     protected Service() {
         // Required by JPA.
     }
@@ -77,5 +81,17 @@ public class Service {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void reactivate() {
+        this.active = true;
     }
 }

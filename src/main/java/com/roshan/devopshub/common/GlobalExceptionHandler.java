@@ -17,7 +17,7 @@ import com.roshan.devopshub.auth.InvalidCredentialsException;
 import com.roshan.devopshub.service.DuplicateServiceNameException;
 import com.roshan.devopshub.service.ServiceNotFoundException;
 import com.roshan.devopshub.user.UserNotFoundException;import com.roshan.devopshub.auth.InvalidRefreshTokenException;
-import com.roshan.devopshub.user.UserManagementConflictException;
+import com.roshan.devopshub.user.UserManagementConflictException;import com.roshan.devopshub.service.InactiveServiceException;import com.roshan.devopshub.user.InactiveUserException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -182,6 +182,37 @@ public class GlobalExceptionHandler {
                 Instant.now(),
                 HttpStatus.CONFLICT.value(),
                 "User management conflict",
+                List.of(exception.getMessage())
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+
+    @ExceptionHandler(InactiveServiceException.class)
+    public ResponseEntity<ApiErrorResponse> handleInactiveService(
+            InactiveServiceException exception) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                Instant.now(),
+                HttpStatus.CONFLICT.value(),
+                "Inactive service",
+                List.of(exception.getMessage())
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+    @ExceptionHandler(InactiveUserException.class)
+    public ResponseEntity<ApiErrorResponse> handleInactiveUser(
+            InactiveUserException exception) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                Instant.now(),
+                HttpStatus.CONFLICT.value(),
+                "Inactive user",
                 List.of(exception.getMessage())
         );
 

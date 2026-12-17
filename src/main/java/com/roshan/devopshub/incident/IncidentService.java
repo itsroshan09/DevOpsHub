@@ -3,6 +3,7 @@ package com.roshan.devopshub.incident;
 
 import com.roshan.devopshub.audit.AuditEvent;
 import com.roshan.devopshub.audit.AuditEventRepository;
+import com.roshan.devopshub.service.InactiveServiceException;
 import com.roshan.devopshub.service.Service;
 import com.roshan.devopshub.service.ServiceNotFoundException;
 import com.roshan.devopshub.service.ServiceRepository;
@@ -15,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
+import java.util.List;import com.roshan.devopshub.user.InactiveUserException;
 
 @org.springframework.stereotype.Service
 public class IncidentService {
@@ -57,6 +58,10 @@ public class IncidentService {
                     .orElseThrow(
                             () -> new ServiceNotFoundException(serviceId)
                     );
+
+            if (!service.isActive()) {
+                throw new InactiveServiceException(serviceId);
+            }
 
             incident.associateWithService(service);
         }
@@ -309,9 +314,15 @@ public class IncidentService {
     }
 
     private User findUser(Long userId) {
-        return userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(
                         () -> new UserNotFoundException(userId)
                 );
+
+        if (!user.isActive()) {
+            throw new InactiveUserException(userId);
+        }
+
+        return user;
     }
 }

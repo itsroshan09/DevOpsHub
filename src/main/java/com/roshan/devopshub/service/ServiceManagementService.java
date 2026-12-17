@@ -74,7 +74,31 @@ public class ServiceManagementService {
                 service.getName(),
                 service.getDescription(),
                 service.getCreatedAt(),
-                service.getUpdatedAt()
+                service.getUpdatedAt(),
+                service.isActive()
         );
+    }
+    @Transactional
+    public ServiceResponse deactivateService(Long serviceId) {
+        Service service = serviceRepository.findById(serviceId)
+                .orElseThrow(() -> new ServiceNotFoundException(serviceId));
+
+        if (service.isActive()) {
+            service.deactivate();
+        }
+
+        return toResponse(service);
+    }
+
+    @Transactional
+    public ServiceResponse reactivateService(Long serviceId) {
+        Service service = serviceRepository.findById(serviceId)
+                .orElseThrow(() -> new ServiceNotFoundException(serviceId));
+
+        if (!service.isActive()) {
+            service.reactivate();
+        }
+
+        return toResponse(service);
     }
 }

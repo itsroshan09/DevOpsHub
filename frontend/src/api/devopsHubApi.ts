@@ -27,6 +27,7 @@ export interface Service {
     description: string
     createdAt: string
     updatedAt: string
+    active: boolean
 }
 
 export interface IncidentUpdate {
@@ -317,7 +318,17 @@ export function createService(
         },
     )
 }
+export function deactivateService(serviceId: number): Promise<Service> {
+    return request<Service>(`/services/${serviceId}`, {
+        method: 'DELETE',
+    })
+}
 
+export function reactivateService(serviceId: number): Promise<Service> {
+    return request<Service>(`/services/${serviceId}/reactivate`, {
+        method: 'POST',
+    })
+}
 export function createUser(
     user: CreateUserRequest,
 ): Promise<CurrentUser> {

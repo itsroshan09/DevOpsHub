@@ -48,7 +48,7 @@ class ServiceControllerTest {
 
         when(serviceManagementService.createService(any()))
                 .thenReturn(new ServiceResponse(
-                        1L, "Payments", "Payment processing", now, now
+                        1L, "Payments", "Payment processing", now, now,true
                 ));
 
         String request = """
@@ -96,7 +96,7 @@ class ServiceControllerTest {
         when(serviceManagementService.getAllServices())
                 .thenReturn(List.of(
                         new ServiceResponse(
-                                1L, "Payments", "Payment processing", now, now
+                                1L, "Payments", "Payment processing", now, now,true
                         )
                 ));
 

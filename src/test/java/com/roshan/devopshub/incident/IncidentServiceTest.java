@@ -24,7 +24,9 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.*;import com.roshan.devopshub.service.Service;
+import com.roshan.devopshub.service.ServiceNotFoundException;
+import com.roshan.devopshub.service.InactiveServiceException;import com.roshan.devopshub.user.InactiveUserException;
 
 @ExtendWith(MockitoExtension.class)
 class IncidentServiceTest {
@@ -86,7 +88,83 @@ class IncidentServiceTest {
         order.verify(incidentRepository).save(any(Incident.class));
         order.verify(auditEventRepository).save(any(AuditEvent.class));
     }
+    @Test
+    void createIncidentShouldAllowActiveService() {
+        User actor = createTestUser();
+        Service service = new Service("Payments API", "Payment processing");
 
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(actor));
+
+        when(serviceRepository.findById(10L))
+                .thenReturn(Optional.of(service));
+
+        when(incidentRepository.save(any(Incident.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Incident result = incidentService.createIncident(
+                1L,
+                "Payment failure",
+                "Payments are failing.",
+                IncidentSeverity.HIGH,
+                10L
+        );
+
+        assertNotNull(result);
+
+        verify(incidentRepository).save(any(Incident.class));
+        verify(auditEventRepository).save(any(AuditEvent.class));
+    }
+    @Test
+    void createIncidentShouldRejectInactiveService() {
+        User actor = createTestUser();
+        Service service = new Service("Payments API", "Payment processing");
+        service.deactivate();
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(actor));
+
+        when(serviceRepository.findById(10L))
+                .thenReturn(Optional.of(service));
+
+        assertThrows(
+                InactiveServiceException.class,
+                () -> incidentService.createIncident(
+                        1L,
+                        "Payment failure",
+                        "Payments are failing.",
+                        IncidentSeverity.HIGH,
+                        10L
+                )
+        );
+
+        verify(incidentRepository, never()).save(any(Incident.class));
+        verify(auditEventRepository, never()).save(any(AuditEvent.class));
+    }
+    @Test
+    void createIncidentShouldRejectNonexistentService() {
+        User actor = createTestUser();
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(actor));
+
+        when(serviceRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ServiceNotFoundException.class,
+                () -> incidentService.createIncident(
+                        1L,
+                        "Payment failure",
+                        "Payments are failing.",
+                        IncidentSeverity.HIGH,
+                        99L
+                )
+        );
+
+        verify(incidentRepository, never()).save(any(Incident.class));
+        verify(auditEventRepository, never()).save(any(AuditEvent.class));
+    }
     @Test
     void getIncidentByIdShouldThrowExceptionWhenIncidentDoesNotExist() {
         when(incidentRepository.findWithAssigneeById(999L)).thenReturn(Optional.empty());
@@ -600,6 +678,60 @@ class IncidentServiceTest {
                         999L,
                         IncidentSeverity.CRITICAL,
                         1L
+                )
+        );
+
+        verify(incidentRepository, never()).save(any(Incident.class));
+        verify(auditEventRepository, never()).save(any(AuditEvent.class));
+    }
+    @Test
+    void assignIncidentShouldRejectInactiveUser() {
+
+        Incident incident = new Incident(
+                "Payment API failure",
+                "Payment requests are failing.",
+                IncidentSeverity.HIGH
+        );
+
+        User inactiveAssignee = new User(
+                "inactive@example.com",
+                "Inactive Responder",
+                UserRole.RESPONDER
+        );
+
+        inactiveAssignee.deactivate();
+
+        when(incidentRepository.findWithAssigneeById(1L))
+                .thenReturn(Optional.of(incident));
+
+        when(userRepository.findById(2L))
+                .thenReturn(Optional.of(inactiveAssignee));
+
+        assertThrows(
+                InactiveUserException.class,
+                () -> incidentService.assignIncident(1L, 2L, 1L)
+        );
+
+        verify(incidentRepository, never()).save(any(Incident.class));
+        verify(auditEventRepository, never()).save(any(AuditEvent.class));
+    }
+    @Test
+    void createIncidentShouldRejectInactiveActor() {
+
+        User inactiveActor = createTestUser();
+        inactiveActor.deactivate();
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(inactiveActor));
+
+        assertThrows(
+                InactiveUserException.class,
+                () -> incidentService.createIncident(
+                        1L,
+                        "Payment API failure",
+                        "Payment requests are failing.",
+                        IncidentSeverity.HIGH,
+                        null
                 )
         );
 
