@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.StatusIncidentCount;
+import com.roshan.devopshub.incident.IncidentStatus;
+import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.AssignmentSummary;
+import com.roshan.devopshub.metrics.dto.EngineeringMetricsResponse.AssigneeWorkload;
 
 @Service
 @Transactional(readOnly = true)
@@ -107,6 +111,62 @@ public class EngineeringMetricsService {
                         ))
                         .toList();
 
+
+        Map<String, Long> statusCounts = new LinkedHashMap<>();
+
+        incidentRepository
+                .countIncidentsByStatusBetween(startDate, endDate)
+                .forEach(row ->
+                        statusCounts.put(
+                                row[0].toString(),
+                                ((Number) row[1]).longValue()
+                        )
+                );
+
+        List<StatusIncidentCount> statusDistribution =
+                java.util.Arrays.stream(IncidentStatus.values())
+                        .map(status -> new StatusIncidentCount(
+                                status.name(),
+                                statusCounts.getOrDefault(status.name(), 0L)
+                        ))
+                        .toList();
+
+        long assignedCount = 0;
+        long unassignedCount = 0;
+
+        List<AssigneeWorkload> assigneeWorkload = new ArrayList<>();
+
+        List<Object[]> assignmentResults =
+                incidentRepository.countIncidentsByAssigneeBetween(
+                        startDate,
+                        endDate
+                );
+
+        for (Object[] row : assignmentResults) {
+
+            Long assigneeId = (Long) row[0];
+            String assigneeName = (String) row[1];
+            long incidentCount = ((Number) row[2]).longValue();
+
+            if (assigneeId == null) {
+                unassignedCount += incidentCount;
+            } else {
+                assignedCount += incidentCount;
+
+                assigneeWorkload.add(
+                        new AssigneeWorkload(
+                                assigneeId,
+                                assigneeName,
+                                incidentCount
+                        )
+                );
+            }
+        }
+
+        AssignmentSummary assignmentSummary =
+                new AssignmentSummary(assignedCount, unassignedCount);
+
+
         return new EngineeringMetricsResponse(
                 days,
                 startDate,
@@ -114,7 +174,13 @@ public class EngineeringMetricsService {
                 totalCreated,
                 severityDistribution,
                 incidentTrends,
-                serviceDistribution
+                serviceDistribution,
+                statusDistribution,
+                assignmentSummary,
+                assigneeWorkload
         );
+
     }
+
+
 }

@@ -120,8 +120,24 @@ export interface EngineeringMetrics {
     severityDistribution: Record<string, number>
     incidentTrends: DailyIncidentCount[]
     serviceDistribution: ServiceIncidentCount[]
+    statusDistribution: StatusIncidentCount[]
+    assignmentSummary: AssignmentSummary
+    assigneeWorkload: AssigneeWorkload[]
+}
+export interface StatusIncidentCount {
+    status: string
+    incidentCount: number
+}
+export interface AssignmentSummary {
+    assigned: number
+    unassigned: number
 }
 
+export interface AssigneeWorkload {
+    assigneeId: number
+    assigneeName: string
+    incidentCount: number
+}
 export interface LoginRequest {
     email: string
     password: string

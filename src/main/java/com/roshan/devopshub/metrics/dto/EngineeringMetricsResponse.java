@@ -13,7 +13,10 @@ public record EngineeringMetricsResponse(
         long totalIncidentsCreated,
         Map<String, Long> severityDistribution,
         List<DailyIncidentCount> incidentTrends,
-        List<ServiceIncidentCount> serviceDistribution
+        List<ServiceIncidentCount> serviceDistribution,
+        List<StatusIncidentCount> statusDistribution,
+        AssignmentSummary assignmentSummary,
+        List<AssigneeWorkload> assigneeWorkload
 ) {
     public record DailyIncidentCount(
             LocalDate date,
@@ -22,6 +25,21 @@ public record EngineeringMetricsResponse(
 
     public record ServiceIncidentCount(
             String serviceName,
+            long incidentCount
+    ) {}
+    public record StatusIncidentCount(
+            String status,
+            long incidentCount
+    ) {}
+
+    public record AssignmentSummary(
+            long assigned,
+            long unassigned
+    ) {}
+
+    public record AssigneeWorkload(
+            Long assigneeId,
+            String assigneeName,
             long incidentCount
     ) {}
 }

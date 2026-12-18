@@ -74,6 +74,7 @@ type WorkspaceView =
     | 'users'
     | 'metrics'
 function App() {
+
   const [token, setToken] = useState<string | null>(() => getAccessToken())
   const [sessionChecking, setSessionChecking] = useState(true)
   const [email, setEmail] = useState('')
@@ -145,7 +146,9 @@ function App() {
     'users',
     'metrics',
   ]
+  const [responderPage, setResponderPage] = useState(1)
 
+  const RESPONDERS_PER_PAGE = 5
   const routeSegment = location.pathname.split('/').filter(Boolean)[0]
 
   const activeView: WorkspaceView = validViews.includes(
@@ -1746,6 +1749,22 @@ function App() {
       (servicePage + 1) * servicePageSize,
   )
   const serviceTotalPages = Math.ceil(filteredServices.length / servicePageSize)
+
+  // Responder workload pagination (client-side).
+  const responderWorkload = engineeringMetrics?.assigneeWorkload ?? []
+  const responderAssignedCount =
+      engineeringMetrics?.assignmentSummary?.assigned ?? 0
+  const responderTotalPages = Math.max(
+      1,
+      Math.ceil(responderWorkload.length / RESPONDERS_PER_PAGE),
+  )
+  // Keep the displayed page valid if refreshed metrics contain fewer responders.
+  const safeResponderPage = Math.min(responderPage, responderTotalPages)
+  const paginatedResponders = responderWorkload.slice(
+      (safeResponderPage - 1) * RESPONDERS_PER_PAGE,
+      safeResponderPage * RESPONDERS_PER_PAGE,
+  )
+
   const metrics = [
     {
       label: 'Open incidents',
@@ -2500,7 +2519,10 @@ function App() {
                       <select
                           id="metrics-period"
                           value={metricsDays}
-                          onChange={(event) => setMetricsDays(Number(event.target.value) as 7 | 30 | 90)}
+                          onChange={(event) => {
+                            setMetricsDays(Number(event.target.value) as 7 | 30 | 90)
+                            setResponderPage(1)
+                          }}
                           disabled={engineeringMetricsLoading}
                       >
                         <option value={7}>Last 7 days</option>
@@ -2679,6 +2701,231 @@ function App() {
                         </section>
 
 
+                        <section className="engineering-status-card">
+                          <div className="engineering-status-heading">
+                            <div>
+                              <h2>Incident status distribution</h2>
+                              <p>
+                                Current status of incidents created during this reporting period.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="engineering-status-list">
+                            {(['OPEN', 'IN_PROGRESS', 'RESOLVED'] as const).map((status) => {
+                              const count =
+                                  engineeringMetrics.statusDistribution?.find(
+                                      (item) => item.status === status,
+                                  )?.incidentCount ?? 0
+
+                              const total = engineeringMetrics.totalIncidentsCreated
+
+                              const percentage =
+                                  total > 0 ? (count / total) * 100 : 0
+
+                              const statusLabel = status.replace('_', ' ')
+
+                              return (
+                                  <div className="engineering-status-row" key={status}>
+                                    <div className="engineering-status-info">
+            <span className={`engineering-status-badge status-${status.toLowerCase()}`}>
+              {statusLabel}
+            </span>
+
+                                      <strong>{count}</strong>
+                                    </div>
+
+                                    <div
+                                        className="engineering-status-track"
+                                        role="progressbar"
+                                        aria-label={`${statusLabel}: ${count} incidents`}
+                                        aria-valuenow={Number(percentage.toFixed(1))}
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                    >
+                                      <div
+                                          className={`engineering-status-fill engineering-status-fill-${status.toLowerCase()}`}
+                                          style={{ width: `${percentage}%` }}
+                                      />
+                                    </div>
+
+                                    <span className="engineering-status-percentage">
+            {percentage.toFixed(1)}%
+          </span>
+                                  </div>
+                              )
+                            })}
+                          </div>
+                        </section>
+
+                        <section className="engineering-assignment-card">
+                          <div className="engineering-assignment-heading">
+                            <div>
+                              <h2>Incident assignment overview</h2>
+                              <p>
+                                Assigned and unassigned incidents during this reporting period.
+                              </p>
+                            </div>
+                          </div>
+
+                          {(() => {
+                            const assigned =
+                                engineeringMetrics.assignmentSummary?.assigned ?? 0
+
+                            const unassigned =
+                                engineeringMetrics.assignmentSummary?.unassigned ?? 0
+
+                            const total = assigned + unassigned
+
+                            const assignedPercentage =
+                                total > 0 ? (assigned / total) * 100 : 0
+
+                            const unassignedPercentage =
+                                total > 0 ? (unassigned / total) * 100 : 0
+
+                            return (
+                                <div className="engineering-assignment-summary">
+                                  <div className="engineering-assignment-stat">
+                                    <div className="engineering-assignment-stat-info">
+                                      <span>Assigned</span>
+                                      <strong>{assigned}</strong>
+                                    </div>
+
+                                    <div className="engineering-assignment-track">
+                                      <div
+                                          className="engineering-assignment-fill assigned"
+                                          style={{ width: `${assignedPercentage}%` }}
+                                      />
+                                    </div>
+
+                                    <span className="engineering-assignment-percentage">
+            {assignedPercentage.toFixed(1)}%
+          </span>
+                                  </div>
+
+                                  <div className="engineering-assignment-stat">
+                                    <div className="engineering-assignment-stat-info">
+                                      <span>Unassigned</span>
+                                      <strong>{unassigned}</strong>
+                                    </div>
+
+                                    <div className="engineering-assignment-track">
+                                      <div
+                                          className="engineering-assignment-fill unassigned"
+                                          style={{ width: `${unassignedPercentage}%` }}
+                                      />
+                                    </div>
+
+                                    <span className="engineering-assignment-percentage">
+            {unassignedPercentage.toFixed(1)}%
+          </span>
+                                  </div>
+                                </div>
+                            )
+                          })()}
+                        </section>
+
+                        <section className="engineering-workload-card">
+                          <div className="engineering-workload-heading">
+                            <div>
+                              <h2>Responder workload</h2>
+                              <p>
+                                Distribution of assigned incidents across responders.
+                              </p>
+                            </div>
+                          </div>
+
+                          {responderWorkload.length === 0 ? (
+                              <p className="engineering-workload-empty">
+                                No assigned incidents during this reporting period.
+                              </p>
+                          ) : (
+                              <>
+                                <div className="engineering-workload-list">
+                                  {paginatedResponders.map((responder) => {
+                                    const percentage =
+                                        responderAssignedCount > 0
+                                            ? (responder.incidentCount / responderAssignedCount) * 100
+                                            : 0
+
+                                    return (
+                                        <div
+                                            className="engineering-workload-row"
+                                            key={responder.assigneeId}
+                                        >
+                                          <div className="engineering-workload-info">
+                                            <span className="engineering-workload-name">
+                                              {responder.assigneeName}
+                                              <small>ID: {responder.assigneeId}</small>
+                                            </span>
+
+                                            <strong>{responder.incidentCount}</strong>
+                                          </div>
+
+                                          <div
+                                              className="engineering-workload-track"
+                                              role="progressbar"
+                                              aria-label={`${responder.assigneeName}, user ${responder.assigneeId}: ${percentage.toFixed(1)}% of assigned incidents`}
+                                              aria-valuenow={Number(percentage.toFixed(1))}
+                                              aria-valuemin={0}
+                                              aria-valuemax={100}
+                                          >
+                                            <div
+                                                className="engineering-workload-fill"
+                                                style={{ width: `${percentage}%` }}
+                                            />
+                                          </div>
+
+                                          <span className="engineering-workload-percentage">
+                                            {percentage.toFixed(1)}%
+                                          </span>
+                                        </div>
+                                    )
+                                  })}
+                                </div>
+
+                                {responderWorkload.length > RESPONDERS_PER_PAGE && (
+                                    <div className="engineering-pagination">
+                                      <span className="engineering-pagination-info">
+                                        Showing {(safeResponderPage - 1) * RESPONDERS_PER_PAGE + 1}
+                                        {' '}–{' '}
+                                        {Math.min(
+                                            safeResponderPage * RESPONDERS_PER_PAGE,
+                                            responderWorkload.length,
+                                        )}
+                                        {' '}of {responderWorkload.length} responders
+                                      </span>
+
+                                      <div className="engineering-pagination-actions">
+                                        <button
+                                            type="button"
+                                            disabled={safeResponderPage === 1}
+                                            onClick={() =>
+                                                setResponderPage(page => Math.max(1, Math.min(page, responderTotalPages) - 1))
+                                            }
+                                        >
+                                          Previous
+                                        </button>
+
+                                        <span>
+                                          Page {safeResponderPage} of {responderTotalPages}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            disabled={safeResponderPage >= responderTotalPages}
+                                            onClick={() =>
+                                                setResponderPage(page => Math.min(responderTotalPages, Math.min(page, responderTotalPages) + 1))
+                                            }
+                                        >
+                                          Next
+                                        </button>
+                                      </div>
+                                    </div>
+                                )}
+                              </>
+                          )}
+                        </section>
 
 
                       </>

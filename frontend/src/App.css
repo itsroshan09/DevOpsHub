@@ -2227,164 +2227,276 @@
   .incident-assignment-card form select, .incident-assignment-card form .primary-button { width: 100%; }
 }
 
-/* =========================================
-   ENGINEERING METRICS PAGE
-========================================= */
+/* =========================================================
+   DEVOPSHUB — GLOBAL UI POLISH
+   Additive overrides: preserves existing page/component styles.
+========================================================= */
+
+:root {
+  --devops-ink: #172238;
+  --devops-muted: #78869b;
+  --devops-border: #e6ebf2;
+  --devops-surface: #ffffff;
+  --devops-surface-soft: #f8faff;
+  --devops-primary: #4c72ef;
+  --devops-shadow: 0 8px 24px rgb(20 35 60 / 5%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--devops-ink);
+  background: #f5f7fb;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(76 114 239 / 22%);
+  outline-offset: 2px;
+}
+
+.primary-button,
+.secondary-button,
+.filter-button,
+.pagination-button,
+.user-status-action,
+.incident-back-link,
+.logout-button {
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease,
+  box-shadow 160ms ease, transform 160ms ease;
+}
+
+.primary-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgb(65 104 232 / 18%);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.metric-card,
+.incidents-panel,
+.create-panel,
+.incident-details-redesigned,
+.incident-updates-panel,
+.incident-history-panel,
+.incident-assignment-card,
+.engineering-status-card,
+.engineering-assignment-card,
+.engineering-workload-card,
+.engineering-service-card,
+.incident-trend-card,
+.engineering-severity-card {
+  box-shadow: 0 4px 18px rgb(15 23 42 / 3%);
+}
+
+/* Slightly more refined app canvas and page spacing. */
+.app-shell {
+  background: #f5f7fb;
+}
+
+.page-content {
+  width: 100%;
+}
+
+.page-heading {
+  margin-bottom: 30px;
+}
+
+.page-heading h1 {
+  letter-spacing: -1.15px;
+}
+
+.page-heading p {
+  max-width: 680px;
+}
+
+/* =========================================================
+   ENGINEERING METRICS DASHBOARD
+========================================================= */
 
 .engineering-metrics-panel {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 22px;
   width: 100%;
   min-width: 0;
+}
+
+.engineering-metrics-panel > .panel-heading {
+  padding: 0 0 2px;
+  align-items: flex-end;
+}
+
+.engineering-metrics-panel > .panel-heading h2 {
+  font-size: 19px;
+  letter-spacing: -0.45px;
+}
+
+.engineering-metrics-panel > .panel-heading p {
+  max-width: 620px;
+  line-height: 1.65;
 }
 
 .engineering-metrics-panel .metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
+  margin: 0;
 }
 
 .engineering-metrics-panel .metric-card {
+  position: relative;
   min-width: 0;
   padding: 22px;
-  border-radius: 14px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  border: 1px solid var(--devops-border);
+  border-radius: 15px;
+  background: var(--devops-surface);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.engineering-metrics-panel .metric-card::after {
+  position: absolute;
+  right: -24px;
+  bottom: -38px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgb(76 114 239 / 4%);
+  content: "";
+  pointer-events: none;
 }
 
 .engineering-metrics-panel .metric-card:hover {
   transform: translateY(-3px);
+  border-color: #d7e0f2;
+  box-shadow: 0 10px 25px rgb(15 23 42 / 6%);
+}
+
+.engineering-metrics-panel .metric-top {
+  position: relative;
+  z-index: 1;
+}
+
+.engineering-metrics-panel .metric-label {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.engineering-metrics-panel .metric-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  font-size: 18px;
 }
 
 .engineering-metrics-panel .metric-value {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.3;
-  margin-top: 12px;
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+  color: #19253a;
+  font-size: clamp(27px, 3vw, 34px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -1.1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .engineering-metrics-panel .metric-note {
+  position: relative;
+  z-index: 1;
   margin-top: 8px;
-  font-size: 12px;
-  opacity: 0.7;
+  color: #96a1b1;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-/* Severity distribution panel */
-
-.engineering-severity-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.engineering-severity-heading h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-}
-
-.engineering-severity-list {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.engineering-severity-row {
-  display: grid;
-  grid-template-columns: 110px minmax(80px, 1fr) 45px;
-  align-items: center;
-  gap: 16px;
-}
-
-.engineering-severity-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.engineering-severity-track {
-  height: 10px;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 20px;
-  background: rgba(128, 128, 128, 0.15);
-}
-
-.engineering-severity-fill {
-  height: 100%;
+/* Common dashboard card treatment. */
+.engineering-metrics-visuals,
+.engineering-service-card,
+.engineering-status-card,
+.engineering-assignment-card,
+.engineering-workload-card {
   min-width: 0;
-  border-radius: inherit;
-  transition: width 0.5s ease;
 }
 
-.severity-fill-critical {
-  background: #ef4444;
+.engineering-metrics-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr);
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
 }
 
-.severity-fill-high {
-  background: #f97316;
+.engineering-metrics-visuals > * {
+  min-width: 0;
 }
 
-.severity-fill-medium {
-  background: #eab308;
+.incident-trend-card,
+.engineering-severity-card,
+.engineering-service-card,
+.engineering-status-card,
+.engineering-assignment-card,
+.engineering-workload-card {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid var(--devops-border);
+  border-radius: 15px;
+  background: var(--devops-surface);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
 }
 
-.severity-fill-low {
-  background: #22c55e;
+.engineering-metrics-visuals .incident-trend-card {
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
 }
 
-.engineering-severity-percentage {
-  text-align: right;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
-}
-
-/* Responsive layout */
-
-@media (max-width: 900px) {
-  .engineering-metrics-panel .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .engineering-metrics-panel .metrics-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .engineering-severity-row {
-    grid-template-columns: 90px minmax(60px, 1fr) 38px;
-    gap: 10px;
-  }
-
-  .engineering-metrics-panel .metric-card {
-    padding: 18px;
-  }
-
-  .engineering-severity-list {
-    gap: 18px;
-  }
-}
-
-/* Incident trends chart */
-
-.incident-trend-card {
-  margin-top: 28px;
-  padding: 24px;
-  background: var(--panel-background, #ffffff);
-  border: 1px solid var(--border-color, #e8eaf0);
-  border-radius: 14px;
+.incident-trend-card h2,
+.incident-trend-card h3,
+.engineering-severity-heading h2,
+.engineering-service-heading h2,
+.engineering-status-heading h2,
+.engineering-assignment-heading h2,
+.engineering-workload-heading h2 {
+  color: #1d2a40;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
 .incident-trend-chart {
   width: 100%;
-  margin-top: 20px;
+  min-width: 0;
+  margin-top: 18px;
   overflow: hidden;
 }
 
@@ -2392,95 +2504,67 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 180px;
+  min-height: 190px;
   overflow: visible;
 }
 
 .incident-trend-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 10px 16px;
+  margin-top: 13px;
   padding-top: 14px;
-  border-top: 1px solid var(--border-color, #e8eaf0);
-  color: var(--text-secondary, #777f90);
-  font-size: 13px;
+  border-top: 1px solid #edf0f5;
+  color: #8793a5;
+  font-size: 11px;
 }
 
-@media (max-width: 600px) {
-  .incident-trend-card {
-    padding: 16px 10px;
-  }
-
-  .incident-trend-chart svg {
-    min-height: 150px;
-  }
-
-  .incident-trend-footer {
-    font-size: 12px;
-  }
-}
-
-/* Engineering metrics: chart and severity layout */
-
-.engineering-metrics-visuals {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 24px;
-  width: 100%;
-  min-width: 0;
-}
-
-.engineering-metrics-visuals > * {
-  min-width: 0;
-}
-
-.engineering-metrics-visuals .incident-trend-card {
-  margin-top: 0;
-  height: 100%;
-  box-sizing: border-box;
-}
-
+/* Severity distribution */
 .engineering-severity-card {
-  min-width: 0;
-  height: 100%;
-  padding: 24px;
-  box-sizing: border-box;
-  background: var(--panel-background, #ffffff);
-  border: 1px solid var(--border-color, #e8eaf0);
-  border-radius: 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  height: 100%;
+  box-sizing: border-box;
 }
 
-.engineering-severity-heading {
-  margin-bottom: 32px;
+.engineering-severity-heading,
+.engineering-service-heading,
+.engineering-status-heading,
+.engineering-assignment-heading,
+.engineering-workload-heading {
+  margin-bottom: 25px;
 }
 
-.engineering-severity-heading h2 {
+.engineering-severity-heading h2,
+.engineering-service-heading h2,
+.engineering-status-heading h2,
+.engineering-assignment-heading h2,
+.engineering-workload-heading h2 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 650;
 }
 
-.engineering-severity-heading p {
-  margin: 8px 0 0;
-  color: var(--text-secondary, #777f90);
-  font-size: 13px;
-  line-height: 1.5;
+.engineering-severity-heading p,
+.engineering-service-heading p,
+.engineering-status-heading p,
+.engineering-assignment-heading p,
+.engineering-workload-heading p {
+  margin: 7px 0 0;
+  color: #8793a5;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .engineering-severity-list {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 21px;
 }
 
 .engineering-severity-row {
   display: grid;
-  grid-template-columns: minmax(105px, auto) minmax(50px, 1fr) 48px;
+  grid-template-columns: minmax(100px, 0.8fr) minmax(65px, 1.5fr) 48px;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -2489,93 +2573,72 @@
 .engineering-severity-label {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
+  color: #45536a;
+  font-size: 11px;
+  font-weight: 650;
 }
 
-.engineering-severity-track {
+.engineering-severity-track,
+.engineering-service-track,
+.engineering-status-track,
+.engineering-assignment-track,
+.engineering-workload-track {
   width: 100%;
+  height: 9px;
   min-width: 0;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #edf0f5;
 }
 
-.engineering-severity-percentage {
+.engineering-severity-fill,
+.engineering-service-fill,
+.engineering-status-fill,
+.engineering-assignment-fill,
+.engineering-workload-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  transition: width 420ms ease;
+}
+
+.severity-fill-critical { background: linear-gradient(90deg, #df4654, #f17b83); }
+.severity-fill-high { background: linear-gradient(90deg, #e77b35, #f4a36d); }
+.severity-fill-medium { background: linear-gradient(90deg, #d6a52e, #efca69); }
+.severity-fill-low { background: linear-gradient(90deg, #3886d8, #77b2ef); }
+
+.engineering-severity-percentage,
+.engineering-service-percentage,
+.engineering-status-percentage,
+.engineering-assignment-percentage,
+.engineering-workload-percentage {
+  color: #65738a;
+  font-size: 11px;
+  font-weight: 650;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-/* Tablet and mobile */
-
-@media (max-width: 900px) {
-  .engineering-metrics-visuals {
-    grid-template-columns: 1fr;
-  }
-
-  .engineering-severity-card {
-    min-height: 280px;
-  }
-}
-
-@media (max-width: 600px) {
-  .engineering-metrics-visuals {
-    gap: 16px;
-  }
-
-  .engineering-severity-card {
-    padding: 18px 14px;
-  }
-
-  .engineering-severity-row {
-    grid-template-columns: 100px minmax(40px, 1fr) 42px;
-    gap: 8px;
-  }
-
-  .engineering-severity-list {
-    gap: 22px;
-  }
-}
-
-/* Service-wise incident breakdown */
-
+/* Service-wise breakdown */
 .engineering-service-card {
-  width: 100%;
-  min-width: 0;
-  margin-top: 24px;
-  padding: 26px;
-  background: var(--panel-background, #ffffff);
-  border: 1px solid var(--border-color, #e8eaf0);
-  border-radius: 14px;
-  box-sizing: border-box;
-}
-
-.engineering-service-heading {
-  margin-bottom: 28px;
-}
-
-.engineering-service-heading h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 650;
-}
-
-.engineering-service-heading p {
-  margin: 7px 0 0;
-  color: var(--text-secondary, #777f90);
-  font-size: 13px;
-  line-height: 1.5;
+  margin-top: 0;
 }
 
 .engineering-service-list {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 19px;
 }
 
 .engineering-service-row {
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(100px, 2fr) 65px;
+  grid-template-columns: minmax(170px, 1fr) minmax(100px, 2fr) 62px;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .engineering-service-info {
@@ -2587,55 +2650,246 @@
 }
 
 .engineering-service-name {
+  min-width: 0;
+  color: #45536a;
+  font-size: 12px;
+  font-weight: 600;
   overflow-wrap: anywhere;
-  font-size: 13px;
-  font-weight: 550;
 }
 
 .engineering-service-info strong {
-  font-size: 13px;
-}
-
-.engineering-service-track {
-  height: 10px;
-  overflow: hidden;
-  background: var(--border-color, #e8eaf0);
-  border-radius: 20px;
+  flex: 0 0 auto;
+  color: #25334a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .engineering-service-fill {
-  height: 100%;
-  min-width: 0;
-  background: #2563eb;
-  border-radius: 20px;
-  transition: width 0.3s ease;
+  background: linear-gradient(90deg, #4b70e8, #8298f5);
 }
 
 .engineering-service-fill-unassigned {
-  background: #d97706;
-}
-
-.engineering-service-percentage {
-  text-align: right;
-  font-size: 13px;
-  color: var(--text-secondary, #777f90);
-  font-weight: 600;
+  background: linear-gradient(90deg, #dc9632, #f0bd63);
 }
 
 .engineering-service-empty {
-  padding: 20px 0;
-  color: var(--text-secondary, #777f90);
-  font-size: 14px;
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed #dce3ee;
+  border-radius: 10px;
+  color: #8793a5;
+  background: #fafbfe;
+  font-size: 12px;
+  text-align: center;
 }
 
-@media (max-width: 600px) {
-  .engineering-service-card {
-    padding: 18px 14px;
+/* Status distribution */
+.engineering-status-card,
+.engineering-assignment-card,
+.engineering-workload-card {
+  margin-top: 0;
+}
+
+.engineering-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.engineering-status-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(100px, 2fr) 55px;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.engineering-status-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.engineering-status-badge {
+  color: #45536a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.engineering-status-fill-open {
+  background: linear-gradient(90deg, #4778ed, #789aff);
+}
+
+.engineering-status-fill-in_progress {
+  background: linear-gradient(90deg, #e69a31, #f5bd5c);
+}
+
+.engineering-status-fill-resolved {
+  background: linear-gradient(90deg, #20a477, #55c99b);
+}
+
+/* Assignment overview */
+.engineering-assignment-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.engineering-assignment-stat {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #e9edf4;
+  border-radius: 12px;
+  background: #fafbfe;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.engineering-assignment-stat:hover {
+  transform: translateY(-2px);
+  background: #f6f8ff;
+}
+
+.engineering-assignment-stat-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.engineering-assignment-stat-info span {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.engineering-assignment-stat-info strong {
+  color: #202d43;
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.engineering-assignment-fill.assigned {
+  background: linear-gradient(90deg, #4778ed, #789aff);
+}
+
+.engineering-assignment-fill.unassigned {
+  background: linear-gradient(90deg, #e69a31, #f5bd5c);
+}
+
+/* Responder workload */
+.engineering-workload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.engineering-workload-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(100px, 2fr) 55px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 9px;
+  border-bottom: 1px solid #edf0f5;
+  border-radius: 7px;
+  transition: background 150ms ease;
+}
+
+.engineering-workload-row:first-child { padding-top: 3px; }
+.engineering-workload-row:last-child { padding-bottom: 3px; border-bottom: 0; }
+.engineering-workload-row:hover { background: #fafbfe; }
+
+.engineering-workload-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.engineering-workload-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: #354258;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.engineering-workload-name small {
+  color: #98a3b3;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.engineering-workload-info > strong {
+  display: grid;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  color: #4569dc;
+  background: #eef2ff;
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.engineering-workload-fill {
+  background: linear-gradient(90deg, #6478e8, #8c9aff);
+}
+
+.engineering-workload-empty {
+  margin: 0;
+  padding: 26px 16px;
+  border: 1px dashed #dce3ee;
+  border-radius: 10px;
+  color: #8793a5;
+  background: #fafbfe;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =========================================================
+   RESPONSIVE LAYOUT
+========================================================= */
+
+@media (max-width: 1100px) {
+  .engineering-metrics-visuals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .engineering-severity-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .engineering-assignment-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .engineering-metrics-panel > .panel-heading {
+    align-items: flex-start;
   }
 
   .engineering-service-row {
-    grid-template-columns: minmax(0, 1fr) 55px;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) 58px;
+    gap: 9px 12px;
   }
 
   .engineering-service-info {
@@ -2648,5 +2902,219 @@
 
   .engineering-service-percentage {
     grid-column: 2;
+  }
+
+  .engineering-workload-row {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 9px 12px;
+  }
+
+  .engineering-workload-info {
+    grid-column: 1;
+  }
+
+  .engineering-workload-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .engineering-workload-percentage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .engineering-metrics-panel {
+    gap: 16px;
+  }
+
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .engineering-metrics-panel .metric-card {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .engineering-metrics-panel .metric-label {
+    font-size: 10px;
+  }
+
+  .engineering-metrics-panel .metric-icon {
+    width: 31px;
+    height: 31px;
+    font-size: 15px;
+  }
+
+  .engineering-metrics-panel .metric-value {
+    margin-top: 14px;
+    font-size: 25px;
+  }
+
+  .engineering-metrics-panel .metric-note {
+    font-size: 9px;
+  }
+
+  .incident-trend-card,
+  .engineering-severity-card,
+  .engineering-service-card,
+  .engineering-status-card,
+  .engineering-assignment-card,
+  .engineering-workload-card {
+    padding: 18px 15px;
+    border-radius: 12px;
+  }
+
+  .incident-trend-chart svg {
+    min-height: 150px;
+  }
+
+  .engineering-severity-list,
+  .engineering-status-list {
+    gap: 18px;
+  }
+
+  .engineering-severity-row {
+    grid-template-columns: minmax(85px, 1fr) minmax(45px, 1.5fr) 42px;
+    gap: 8px;
+  }
+
+  .engineering-status-row {
+    grid-template-columns: minmax(0, 1fr) 45px;
+    gap: 8px;
+  }
+
+  .engineering-status-info {
+    grid-column: 1;
+  }
+
+  .engineering-status-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .engineering-status-percentage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .engineering-assignment-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .engineering-assignment-stat {
+    padding: 15px;
+  }
+
+  .engineering-service-row {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .engineering-workload-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    padding: 13px 4px;
+  }
+
+  .engineering-workload-info > strong {
+    width: 27px;
+    height: 27px;
+  }
+
+  .engineering-severity-heading,
+  .engineering-service-heading,
+  .engineering-status-heading,
+  .engineering-assignment-heading,
+  .engineering-workload-heading {
+    margin-bottom: 19px;
+  }
+}
+
+@media (max-width: 380px) {
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .engineering-metrics-panel .metric-card {
+    padding: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* Responder workload pagination */
+
+.engineering-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  margin-top: 16px;
+  border-top: 1px solid #e8edf3;
+}
+
+.engineering-pagination-info {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.engineering-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.engineering-pagination-actions button {
+  padding: 8px 14px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.engineering-pagination-actions button:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.engineering-pagination-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.engineering-pagination-actions span {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .engineering-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .engineering-pagination-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 }

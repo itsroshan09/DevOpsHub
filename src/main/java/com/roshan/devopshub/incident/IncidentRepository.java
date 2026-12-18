@@ -55,6 +55,21 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
             java.time.Instant end
     );
 
+
+
+    @Query("""
+        SELECT i.status, COUNT(i)
+        FROM Incident i
+        WHERE i.createdAt >= :start
+          AND i.createdAt < :end
+        GROUP BY i.status
+        """)
+    List<Object[]> countIncidentsByStatusBetween(
+            @Param("start") java.time.Instant start,
+            @Param("end") java.time.Instant end
+    );
+
+
     @Query("""
     SELECT i.severity, COUNT(i)
     FROM Incident i
@@ -98,5 +113,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
             @Param("start") java.time.Instant start,
             @Param("end") java.time.Instant end
     );
-
+    @Query("""
+    SELECT
+        u.id,
+        u.displayName,
+        COUNT(i)
+    FROM Incident i
+    LEFT JOIN i.assignee u
+    WHERE i.createdAt >= :start
+      AND i.createdAt < :end
+    GROUP BY u.id, u.displayName
+    ORDER BY COUNT(i) DESC
+    """)
+    List<Object[]> countIncidentsByAssigneeBetween(
+            @Param("start") java.time.Instant start,
+            @Param("end") java.time.Instant end
+    );
 }
