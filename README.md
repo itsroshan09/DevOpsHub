@@ -41,14 +41,14 @@ The application is built as a **modular monolith** using Java and Spring Boot, w
 DevOpsHub is tested through automated backend and frontend test suites, with production deployment verified.
 
 | Quality Check | Verified Result |
-|---|---:|
-| Backend automated tests | 155 passed |
-| Frontend automated tests | 22 passed |
-| Total automated tests | **177 passed** |
-| Frontend linting | Passed |
-| Frontend production build | Passed |
-| GitHub Actions CI | Passed |
-| Production deployment | Live |
+|---|----------------:|
+| Backend automated tests |      185 passed |
+| Frontend automated tests |       22 passed |
+| Total automated tests |  **207 passed** |
+| Frontend linting |          Passed |
+| Frontend production build |          Passed |
+| GitHub Actions CI |          Passed |
+| Production deployment |            Live |
 
 **Verification:** Backend tests were run using Maven, while frontend tests, linting, and production builds were verified using the frontend npm scripts.
 
@@ -529,8 +529,8 @@ npm run build
 ### Latest Verified Test Results
 
 | Test Suite                |           Result |
-| ------------------------- | ---------------: |
-| Backend                   | 155 tests passed |
+| ------------------------- |-----------------:|
+| Backend                   | 185 tests passed |
 | Frontend                  |  22 tests passed |
 | Frontend lint             |           Passed |
 | Frontend production build |           Passed |
