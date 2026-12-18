@@ -942,7 +942,7 @@
   border: 1px solid #39465c;
   border-radius: 6px;
   color: #dce5f5;
-  background: #c81919;
+  background: transparent;
   font-size: 10px;
   cursor: pointer;
 }
@@ -2044,8 +2044,8 @@
   min-height: 30px;
   padding: 0 9px;
   border-color: #46536a;
-  color: #a30825;
-  background: #f3d2d5;
+  color: #e5ebf5;
+  background: #1a2940;
   white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -4872,5 +4872,711 @@ textarea {
     width: 100%;
     min-width: 0;
     max-width: 260px;
+  }
+}
+
+
+
+/* =========================================================
+   DevOpsHub responsive workspace and mobile breadcrumbs
+   Added as a final override so existing desktop styling stays intact.
+   ========================================================= */
+
+.breadcrumb-home {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.breadcrumb-home:hover {
+  color: #334155;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mobile-workspace-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mobile-workspace-breadcrumb strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .app-shell {
+    min-height: 100vh;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .main-content {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .page-content {
+    width: 100%;
+    max-width: none;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .engineering-metrics-visuals {
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  }
+
+  .incident-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .app-shell > .sidebar {
+    display: none !important;
+  }
+
+  .main-content {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: 58px;
+    width: 100%;
+    padding: 10px 16px;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid #e8edf3;
+    backdrop-filter: blur(12px);
+  }
+
+  .breadcrumb {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .page-content {
+    width: 100%;
+    max-width: none;
+    padding: 22px 16px 28px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page-heading > button,
+  .page-heading > .primary-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .metrics-grid,
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .engineering-metrics-visuals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .incident-trend-card,
+  .engineering-severity-card,
+  .engineering-service-card,
+  .engineering-status-card,
+  .engineering-assignment-card,
+  .engineering-workload-card,
+  .incidents-panel,
+  .create-panel,
+  .incident-updates-panel,
+  .incident-history-panel {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .panel-heading,
+  .engineering-service-heading,
+  .engineering-status-heading,
+  .engineering-assignment-heading,
+  .engineering-workload-heading,
+  .incident-updates-heading,
+  .incident-history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-heading > .user-filter-control,
+  .panel-heading select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .user-management-toolbar,
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .user-filter-control,
+  .search-box,
+  .search-box input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .incident-table {
+    min-width: 760px;
+  }
+
+  .management-pagination,
+  .activity-pagination,
+  .table-footer,
+  .engineering-pagination {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .management-pagination-actions,
+  .engineering-pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .incident-page-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+
+  .incident-back-link {
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .incident-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .incident-hero h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .incident-hero-updated {
+    width: 100%;
+  }
+
+  .incident-metadata-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .incident-detail-layout,
+  .incident-detail-layout-redesigned {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .incident-update-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .incident-update-form-footer button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .activity-item-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .activity-details,
+  .incident-history-entry p,
+  .incident-update-item p {
+    overflow-wrap: anywhere;
+  }
+
+  .page-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 9px 12px;
+  }
+
+  .page-content {
+    padding: 18px 12px 24px;
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .top-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    line-height: 1.2;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+  }
+
+  .metric-card {
+    padding: 16px;
+  }
+
+  .incident-metadata-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .incident-hero-meta {
+    flex-wrap: wrap;
+  }
+
+  .engineering-severity-row,
+  .engineering-service-row,
+  .engineering-status-row,
+  .engineering-assignment-stat,
+  .engineering-workload-row {
+    min-width: 0;
+  }
+
+  .engineering-severity-label,
+  .engineering-service-info,
+  .engineering-status-info,
+  .engineering-assignment-stat-info,
+  .engineering-workload-info {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .engineering-workload-name,
+  .engineering-service-name {
+    overflow-wrap: anywhere;
+  }
+
+  .account-menu-popover {
+    position: fixed;
+    top: 58px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: none;
+  }
+
+  .management-pagination-actions button,
+  .engineering-pagination-actions button,
+  .activity-pagination button,
+  .table-footer button {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-workspace-breadcrumb {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .page-content {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .topbar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+
+
+/* Mobile breadcrumb visibility fix: override older responsive rules. */
+@media (max-width: 760px) {
+  .app-shell > .main-content > .topbar {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 58px;
+    height: auto;
+    align-items: center;
+    justify-content: space-between;
+    overflow: visible;
+  }
+
+  .app-shell > .main-content > .topbar > .mobile-workspace-breadcrumb {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: calc(100% - 52px);
+    color: #64748b;
+    white-space: normal;
+    overflow: visible;
+    position: relative;
+    z-index: 2;
+  }
+
+  .app-shell > .main-content > .topbar > .mobile-workspace-breadcrumb .breadcrumb-home,
+  .app-shell > .main-content > .topbar > .mobile-workspace-breadcrumb strong {
+    display: inline-flex !important;
+    visibility: visible !important;
+    color: #334155;
+  }
+
+  .app-shell > .main-content > .topbar > .topbar-right {
+    display: flex !important;
+    visibility: visible !important;
+    flex: 0 0 auto;
+    margin-left: 10px;
+  }
+}
+/* Mobile breadcrumb navigation */
+
+.mobile-detail-topbar {
+  display: none;
+}
+
+.breadcrumb-current {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumb-link {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.breadcrumb-link:hover,
+.breadcrumb-home:hover {
+  color: #4361ee;
+}
+
+@media (max-width: 760px) {
+  .mobile-detail-topbar {
+    display: flex !important;
+    width: 100%;
+    min-height: 58px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    align-items: center;
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf3;
+  }
+
+  .mobile-detail-topbar .mobile-workspace-breadcrumb {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .mobile-detail-topbar .breadcrumb-home,
+  .mobile-detail-topbar .breadcrumb-link {
+    flex-shrink: 0;
+  }
+
+  .mobile-detail-topbar .breadcrumb-current {
+    flex: 1;
+  }
+}
+
+/* Mobile hamburger navigation drawer */
+.mobile-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid #dce3ec;
+    border-radius: 10px;
+    background: #fff;
+    color: #172238;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 100%;
+  }
+
+  .topbar .mobile-workspace-breadcrumb {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .sidebar.mobile-menu-open {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    width: min(86vw, 320px);
+    max-width: 320px;
+    height: 100dvh;
+    min-height: 100vh;
+    overflow-y: auto;
+    padding: 22px 18px;
+    background: #fff;
+    box-shadow: 16px 0 45px rgba(15, 23, 42, 0.22);
+    animation: mobile-menu-enter 180ms ease-out;
+  }
+
+  .sidebar.mobile-menu-open .navigation {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar.mobile-menu-open .nav-item {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .sidebar.mobile-menu-open .sidebar-bottom {
+    margin-top: auto;
+  }
+
+  .main-content {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .page-content {
+    width: 100%;
+    min-width: 0;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@keyframes mobile-menu-enter {
+  from { transform: translateX(-12px); opacity: 0.85; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 380px) {
+  .topbar {
+    gap: 8px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .mobile-menu-toggle {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .topbar .breadcrumb {
+    font-size: 12px;
+  }
+}
+
+
+@media (max-width: 760px) {
+  .mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: rgba(15, 23, 42, 0.42);
+    cursor: default;
+  }
+}
+
+
+/*
+ * Fix: an earlier mobile breakpoint uses
+ * .app-shell > .sidebar { display: none !important; }.
+ * This more specific rule must restore the drawer when the hamburger is open.
+ */
+@media (max-width: 760px) {
+  .app-shell > .sidebar.mobile-menu-open {
+    display: flex !important;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    width: min(86vw, 320px);
+    max-width: 320px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 22px 18px;
+    background: #101c2e;
+    color: #c5cede;
+    box-shadow: 16px 0 45px rgba(15, 23, 42, 0.22);
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .brand,
+  .app-shell > .sidebar.mobile-menu-open .workspace-label,
+  .app-shell > .sidebar.mobile-menu-open .navigation,
+  .app-shell > .sidebar.mobile-menu-open .sidebar-bottom {
+    display: flex;
+    visibility: visible;
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .workspace-label {
+    display: block;
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .navigation {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 15px;
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .nav-item {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    flex: 0 0 auto;
+    color: #c5cede;
+    background: transparent;
+    font-size: 13px;
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .nav-item.active {
+    color: #fff;
+    background: #263b5d;
+  }
+
+  .app-shell > .sidebar.mobile-menu-open .sidebar-bottom {
+    display: block;
+    margin-top: auto;
   }
 }

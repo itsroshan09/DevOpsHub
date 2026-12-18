@@ -403,6 +403,7 @@ function App() {
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [showMobileMenu, setShowMobileMenu] = useState(false)
   const [userLoading, setUserLoading] = useState(false)
 // Admin user management
   const [users, setUsers] = useState<CurrentUser[]>([])
@@ -469,6 +470,7 @@ function App() {
 
   async function handleLogout() {
     setShowProfileMenu(false)
+    setShowMobileMenu(false)
     try {
       await logout()
     } catch (err) {
@@ -1348,8 +1350,59 @@ function App() {
   if (selectedIncident || detailLoading || detailError) {
     return (
         <main className="main-content">
+          <header className="topbar mobile-detail-topbar">
+            <nav className="breadcrumb mobile-workspace-breadcrumb" aria-label="Breadcrumb">
+              <button
+                  type="button"
+                  className="breadcrumb-home"
+                  onClick={() => {
+                    setSelectedIncident(null)
+                    navigate('/dashboard')
+                  }}
+              >
+                DevOpsHub
+              </button>
+
+              <span aria-hidden="true">›</span>
+
+              <button
+                  type="button"
+                  className="breadcrumb-link"
+                  onClick={() => {
+                    setSelectedIncident(null)
+                    setDetailError(null)
+                    setIncidentUpdates([])
+                    setUpdatesError(null)
+                    setUpdateMessage('')
+                    setUpdateSubmitError(null)
+                    setUpdateSubmitSuccess(null)
+                    setIncidentHistory([])
+                    setHistoryError(null)
+                    navigate('/incidents')
+                  }}
+              >
+                Incidents
+              </button>
+
+              <span aria-hidden="true">›</span>
+
+              <span className="breadcrumb-current" aria-current="page">
+      {selectedIncident
+          ? formatIncidentId(selectedIncident.id)
+          : 'Incident details'}
+    </span>
+            </nav>
+          </header>
           <section className="page-content">
-            <div className="incident-page-navigation">
+            <nav className="incident-page-navigation" aria-label="Breadcrumb">
+              <button
+                  type="button"
+                  className="breadcrumb-home"
+                  onClick={() => navigate('/dashboard')}
+              >
+                DevOpsHub
+              </button>
+              <span className="incident-breadcrumb-separator">/</span>
               <button
                   type="button"
                   className="incident-back-link"
@@ -1369,8 +1422,8 @@ function App() {
                 <span aria-hidden="true">←</span> Incident queue
               </button>
               <span className="incident-breadcrumb-separator">/</span>
-              <span className="incident-breadcrumb-current">Incident details</span>
-            </div>
+              <span className="incident-breadcrumb-current" aria-current="page">Incident details</span>
+            </nav>
 
             {detailLoading && <p>Loading incident details...</p>}
 
@@ -1810,7 +1863,15 @@ function App() {
 
   return (
       <div className="app-shell">
-        <aside className="sidebar">
+        {showMobileMenu && (
+            <button
+                className="mobile-menu-backdrop"
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setShowMobileMenu(false)}
+            />
+        )}
+        <aside className={`sidebar ${showMobileMenu ? 'mobile-menu-open' : ''}`} id="primary-navigation">
           <a className="brand" href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard') }} aria-label="DevOpsHub home">
             <span className="brand-mark">D</span>
             <span>
@@ -1827,6 +1888,7 @@ function App() {
                 type="button"
                 onClick={() => {
                   navigate('/metrics')
+                  setShowMobileMenu(false)
                   setSelectedIncident(null)
                 }}
                 aria-current={activeView === 'metrics' ? 'page' : undefined}
@@ -1838,6 +1900,7 @@ function App() {
                 type="button"
                 onClick={() => {
                   navigate('/dashboard')
+                  setShowMobileMenu(false)
                   setSelectedIncident(null)
                 }}
                 aria-current={activeView === 'dashboard' ? 'page' : undefined}
@@ -1850,6 +1913,7 @@ function App() {
                 type="button"
                 onClick={() => {
                   navigate('/incidents')
+                  setShowMobileMenu(false)
                   setSelectedIncident(null)
                 }}
                 aria-current={activeView === 'incidents' ? 'page' : undefined}
@@ -1865,6 +1929,7 @@ function App() {
                 type="button"
                 onClick={() => {
                   navigate('/services')
+                  setShowMobileMenu(false)
                   setSelectedIncident(null)
                 }}
                 aria-current={activeView === 'services' ? 'page' : undefined}
@@ -1877,6 +1942,7 @@ function App() {
                 type="button"
                 onClick={() => {
                   navigate('/activity')
+                  setShowMobileMenu(false)
                   setSelectedIncident(null)
                 }}
                 aria-current={activeView === 'activity' ? 'page' : undefined}
@@ -1890,6 +1956,7 @@ function App() {
                     type="button"
                     onClick={() => {
                       navigate('/users')
+                      setShowMobileMenu(false)
                       setSelectedIncident(null)
                     }}
                     aria-current={activeView === 'users' ? 'page' : undefined}
@@ -1909,32 +1976,57 @@ function App() {
                 <small>{currentUser?.role || 'Signed in'}</small>
               </div>
               <b>
-              <button
-                  className="logout-button"
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={!currentUser && !token}
-                  aria-label="Sign out of DevOpsHub"
-              >
-                Sign out
-              </button></b>
+                <button
+                    className="logout-button"
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={!currentUser && !token}
+                    aria-label="Sign out of DevOpsHub"
+                >
+                  Sign out
+                </button></b>
             </div>
           </div>
         </aside>
 
         <main className="main-content" id="dashboard">
           <header className="topbar">
-            <div className="breadcrumb">
-              Workspace <span>/</span>{' '}
-              <strong>
-                {activeView === 'dashboard' && 'Dashboard'}
+            <button
+                className="mobile-menu-toggle"
+                type="button"
+                aria-label={showMobileMenu ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-controls="primary-navigation"
+                aria-expanded={showMobileMenu}
+                onClick={() => setShowMobileMenu((open) => !open)}
+            >
+              <span aria-hidden="true">{showMobileMenu ? '×' : '☰'}</span>
+            </button>
+            <nav
+                className="breadcrumb mobile-workspace-breadcrumb"
+                aria-label="Breadcrumb"
+            >
+              <button
+                  type="button"
+                  className="breadcrumb-home"
+                  onClick={() => {
+                    navigate('/dashboard')
+                    setSelectedIncident(null)
+                  }}
+              >
+                DevOpsHub
+              </button>
+
+              <span aria-hidden="true">›</span>
+
+              <span className="breadcrumb-current" aria-current="page">
+    {activeView === 'dashboard' && 'Dashboard'}
                 {activeView === 'incidents' && 'Incidents'}
                 {activeView === 'services' && 'Services'}
                 {activeView === 'activity' && 'Activity'}
                 {activeView === 'users' && 'Users'}
-              </strong>
-            </div>
-
+                {activeView === 'metrics' && 'Engineering Metrics'}
+  </span>
+            </nav>
             <div className="topbar-right">
               <div className="account-menu">
                 <button
@@ -1954,9 +2046,14 @@ function App() {
                         <div className="avatar account-menu-avatar" aria-hidden="true">
                           {getUserInitials(currentUser)}
                         </div>
+
                         <div className="account-menu-copy">
-                          <strong>{currentUser?.displayName || 'DevOpsHub User'}</strong>
-                          <span>{currentUser?.email || 'Loading account…'}</span>
+                          <strong>
+                            {currentUser?.displayName || 'DevOpsHub User'}
+                          </strong>
+                          <span>
+                {currentUser?.email || 'Loading account…'}
+              </span>
                         </div>
                       </div>
 
