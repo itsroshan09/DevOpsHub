@@ -3118,3 +3118,1321 @@ button:disabled {
     justify-content: space-between;
   }
 }
+
+/* ======================================================================
+   DEVOPSHUB — READABILITY & VISUAL REFINEMENT
+   This section intentionally overrides earlier component rules.
+   Existing layout, React classes, API behavior and responsive behavior
+   are preserved while typography, spacing, contrast and controls improve.
+   ====================================================================== */
+
+:root {
+  --devops-ink: #17243a;
+  --devops-ink-soft: #34445d;
+  --devops-muted: #66758c;
+  --devops-muted-light: #8491a4;
+  --devops-border: #e2e8f0;
+  --devops-border-strong: #d5deea;
+  --devops-canvas: #f4f6fa;
+  --devops-surface: #ffffff;
+  --devops-surface-soft: #f8faff;
+  --devops-primary: #456be8;
+  --devops-primary-dark: #3457cf;
+  --devops-radius: 14px;
+  --devops-shadow: 0 5px 20px rgb(22 38 65 / 5%);
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  color: var(--devops-ink);
+  background: var(--devops-canvas);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+  "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.app-shell {
+  color: var(--devops-ink);
+  background: var(--devops-canvas);
+}
+
+/* Main application frame and navigation */
+.sidebar {
+  width: 264px;
+  padding: 30px 18px 18px;
+  background: #101c2e;
+}
+
+.brand {
+  gap: 12px;
+  padding: 0 9px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.brand strong {
+  font-size: 18px;
+  letter-spacing: -0.45px;
+}
+
+.brand small {
+  font-size: 9px;
+  letter-spacing: 1.15px;
+}
+
+.workspace-label {
+  margin: 48px 10px 15px;
+  font-size: 11px;
+  letter-spacing: 1.35px;
+}
+
+.navigation {
+  gap: 7px;
+}
+
+.nav-item {
+  min-height: 48px;
+  gap: 13px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 550;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.nav-item:hover:not(.active) {
+  color: #ffffff;
+  background: #1b2b43;
+}
+
+.nav-item.active {
+  color: #ffffff;
+  background: #263b5d;
+  box-shadow: inset 3px 0 0 #83a0ff;
+}
+
+.nav-item > span:first-child {
+  width: 20px;
+  font-size: 18px;
+}
+
+.nav-count {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile {
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 11px;
+}
+
+.profile-copy strong {
+  font-size: 12px;
+}
+
+.profile-copy small {
+  font-size: 11px;
+}
+
+.logout-button {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.main-content {
+  margin-left: 264px;
+}
+
+.topbar {
+  height: 72px;
+  padding: 0 42px;
+  background: #ffffff;
+}
+
+.breadcrumb {
+  color: #78869a;
+  font-size: 13px;
+}
+
+.breadcrumb strong {
+  color: #33445d;
+}
+
+.top-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 11px;
+}
+
+.page-content {
+  width: 100%;
+  max-width: 1720px;
+  padding: 42px;
+}
+
+.page-heading {
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin-bottom: 11px;
+  color: #687da6;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.page-heading h1 {
+  color: #17243a;
+  font-size: clamp(30px, 2.5vw, 36px);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -1.25px;
+}
+
+.page-heading p,
+.panel-heading p {
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Buttons and form controls */
+.primary-button,
+.secondary-button,
+.filter-button,
+.pagination-button {
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.primary-button {
+  min-height: 44px;
+  padding: 0 19px;
+  border-color: var(--devops-primary);
+  background: var(--devops-primary);
+  box-shadow: 0 4px 10px rgb(69 107 232 / 17%);
+}
+
+.primary-button:hover {
+  background: var(--devops-primary-dark);
+}
+
+.secondary-button,
+.filter-button {
+  min-height: 39px;
+  padding: 0 14px;
+  border-color: var(--devops-border-strong);
+  color: #43536b;
+  font-size: 13px;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.create-form label,
+.login-form label,
+.incident-update-form label {
+  color: #35445b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.create-form input,
+.create-form textarea,
+.create-form select,
+.login-form input {
+  min-height: 44px;
+  border-color: #d8e0eb;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.create-form textarea {
+  min-height: 112px;
+}
+
+.field-hint {
+  color: #718096;
+  font-size: 12px;
+}
+
+/* Dashboard KPI cards */
+.metrics-grid {
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.metric-card {
+  padding: 23px;
+  border: 1px solid var(--devops-border);
+  border-radius: var(--devops-radius);
+  box-shadow: var(--devops-shadow);
+}
+
+.metric-label {
+  color: #68778e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.metric-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.metric-value {
+  margin-top: 17px;
+  color: #17243a;
+  font-size: 34px;
+  font-weight: 760;
+  line-height: 1.1;
+  letter-spacing: -1.1px;
+}
+
+.metric-note {
+  margin-top: 8px;
+  color: #7b899d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Panels, tables and data-heavy screens */
+.incidents-panel,
+.create-panel {
+  border-color: var(--devops-border);
+  border-radius: var(--devops-radius);
+  box-shadow: var(--devops-shadow);
+}
+
+.panel-heading {
+  padding: 25px 27px 22px;
+}
+
+.panel-heading h2 {
+  color: #1c2b42;
+  font-size: 19px;
+  font-weight: 730;
+  letter-spacing: -0.4px;
+}
+
+.panel-heading p {
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.table-toolbar {
+  gap: 16px;
+  padding: 0 27px 19px;
+}
+
+.search-box {
+  width: min(360px, 100%);
+  height: 42px;
+  border-color: #dce3ed;
+  border-radius: 8px;
+}
+
+.search-box input {
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #8794a7;
+}
+
+.filter-button {
+  min-height: 42px;
+}
+
+.incident-table th {
+  padding: 15px 18px;
+  color: #65748b;
+  background: #f7f9fc;
+  font-size: 11px;
+  letter-spacing: 0.75px;
+}
+
+.incident-table td {
+  padding: 19px 18px;
+  color: #52627a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.incident-table tbody tr {
+  transition: background 140ms ease;
+}
+
+.incident-table tbody tr:hover {
+  background: #f8faff;
+}
+
+.incident-title {
+  max-width: 360px;
+  color: #25354d;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.incident-id {
+  margin-top: 5px;
+  color: #7f8da1;
+  font-size: 11px;
+}
+
+.service-name {
+  color: #52627a;
+  font-size: 13px;
+}
+
+.severity,
+.status {
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  letter-spacing: 0.15px;
+}
+
+.severity-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.assignee {
+  gap: 9px;
+  color: #52627a;
+  font-size: 12px;
+}
+
+.assignee-avatar {
+  width: 29px;
+  height: 29px;
+  font-size: 10px;
+}
+
+.row-menu {
+  font-size: 21px;
+}
+
+.table-footer {
+  min-height: 64px;
+  padding: 0 27px;
+}
+
+.table-footer > span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.pagination-button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* Create panels and management tables */
+.create-panel {
+  padding: 27px;
+  margin-bottom: 27px;
+}
+
+.create-panel-heading h2 {
+  font-size: 20px;
+}
+
+.create-panel-heading p {
+  color: #718096;
+  font-size: 13px;
+}
+
+.user-management-toolbar {
+  gap: 18px;
+  padding: 0 27px 20px;
+}
+
+.user-filter-control label {
+  font-size: 12px;
+}
+
+.user-filter-control select {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.user-status-badge {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.user-status-action {
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.user-table-message,
+.user-self-label {
+  font-size: 12px;
+}
+
+.management-pagination {
+  min-height: 64px;
+  padding: 13px 27px;
+}
+
+.management-pagination > span {
+  color: #718096;
+  font-size: 12px;
+}
+
+/* Engineering metrics — clearer hierarchy and more breathing room */
+.engineering-metrics-panel {
+  gap: 25px;
+}
+
+.engineering-metrics-panel > .panel-heading h2 {
+  font-size: 21px;
+}
+
+.engineering-metrics-panel > .panel-heading p {
+  font-size: 13px;
+}
+
+.engineering-metrics-panel .metrics-grid {
+  gap: 18px;
+}
+
+.engineering-metrics-panel .metric-card {
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.engineering-metrics-panel .metric-label {
+  color: #68778e;
+  font-size: 13px;
+}
+
+.engineering-metrics-panel .metric-value {
+  font-size: clamp(30px, 2.8vw, 38px);
+}
+
+.engineering-metrics-panel .metric-note {
+  color: #7b899d;
+  font-size: 12px;
+}
+
+.engineering-metrics-visuals {
+  gap: 20px;
+}
+
+.incident-trend-card,
+.engineering-severity-card,
+.engineering-service-card,
+.engineering-status-card,
+.engineering-assignment-card,
+.engineering-workload-card {
+  padding: 28px;
+  border-color: var(--devops-border);
+  border-radius: 15px;
+  box-shadow: var(--devops-shadow);
+}
+
+.incident-trend-card h2,
+.incident-trend-card h3,
+.engineering-severity-heading h2,
+.engineering-service-heading h2,
+.engineering-status-heading h2,
+.engineering-assignment-heading h2,
+.engineering-workload-heading h2 {
+  color: #1c2b42;
+  font-size: 19px;
+  font-weight: 730;
+  letter-spacing: -0.4px;
+}
+
+.engineering-severity-heading,
+.engineering-service-heading,
+.engineering-status-heading,
+.engineering-assignment-heading,
+.engineering-workload-heading {
+  margin-bottom: 27px;
+}
+
+.engineering-severity-heading p,
+.engineering-service-heading p,
+.engineering-status-heading p,
+.engineering-assignment-heading p,
+.engineering-workload-heading p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.incident-trend-chart {
+  margin-top: 23px;
+}
+
+.incident-trend-chart svg {
+  min-height: 230px;
+}
+
+.incident-trend-footer {
+  color: #718096;
+  font-size: 12px;
+}
+
+.engineering-severity-list,
+.engineering-status-list {
+  gap: 23px;
+}
+
+.engineering-severity-row {
+  grid-template-columns: minmax(110px, 0.8fr) minmax(80px, 1.5fr) 54px;
+  gap: 14px;
+}
+
+.engineering-severity-label,
+.engineering-status-badge {
+  color: #43536b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.engineering-severity-track,
+.engineering-service-track,
+.engineering-status-track,
+.engineering-assignment-track,
+.engineering-workload-track {
+  height: 10px;
+}
+
+.engineering-severity-percentage,
+.engineering-service-percentage,
+.engineering-status-percentage,
+.engineering-assignment-percentage,
+.engineering-workload-percentage {
+  color: #52627a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.engineering-service-list {
+  gap: 22px;
+}
+
+.engineering-service-row {
+  grid-template-columns: minmax(180px, 1fr) minmax(120px, 2fr) 66px;
+  gap: 18px;
+}
+
+.engineering-service-name {
+  color: #43536b;
+  font-size: 13px;
+}
+
+.engineering-service-info strong {
+  color: #25354d;
+  font-size: 13px;
+}
+
+.engineering-status-row {
+  grid-template-columns: minmax(160px, 1fr) minmax(120px, 2fr) 60px;
+  gap: 17px;
+}
+
+.engineering-assignment-stat {
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.engineering-assignment-stat-info span {
+  color: #68778e;
+  font-size: 13px;
+}
+
+.engineering-assignment-stat-info strong {
+  font-size: 29px;
+}
+
+.engineering-workload-row {
+  grid-template-columns: minmax(210px, 1fr) minmax(120px, 2fr) 60px;
+  gap: 18px;
+  padding: 17px 10px;
+}
+
+.engineering-workload-name {
+  color: #35465e;
+  font-size: 13px;
+}
+
+.engineering-workload-name small {
+  color: #718096;
+  font-size: 11px;
+}
+
+.engineering-workload-info > strong {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.engineering-pagination {
+  padding-top: 20px;
+  margin-top: 19px;
+  border-color: var(--devops-border);
+}
+
+.engineering-pagination-info {
+  color: #68778e;
+  font-size: 12px;
+}
+
+.engineering-pagination-actions button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-color: var(--devops-border-strong);
+  border-radius: 8px;
+  color: #43536b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.engineering-pagination-actions button:hover:not(:disabled) {
+  border-color: #b9c8f7;
+  color: var(--devops-primary-dark);
+  background: #f4f7ff;
+}
+
+.engineering-pagination-actions span {
+  color: #43536b;
+  font-size: 12px;
+}
+
+/* Incident details, updates, assignment and history */
+.incident-page-navigation {
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+
+.incident-back-link {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.incident-hero {
+  padding: 31px 34px 28px;
+}
+
+.incident-reference {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.incident-hero h1 {
+  font-size: clamp(26px, 2.5vw, 34px);
+}
+
+.incident-hero .incident-summary {
+  color: #66758c;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.incident-hero-updated {
+  padding: 12px 15px;
+}
+
+.incident-hero-updated span {
+  font-size: 11px;
+}
+
+.incident-hero-updated strong {
+  font-size: 12px;
+}
+
+.incident-detail-layout-redesigned {
+  gap: 20px;
+  padding: 23px;
+}
+
+.incident-action-card,
+.incident-metadata-card {
+  padding: 22px;
+  border-radius: 11px;
+}
+
+.incident-action-card h2,
+.incident-assignment-card h2 {
+  font-size: 16px;
+}
+
+.incident-action-card > p {
+  color: #66758c;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.incident-metadata-card dt {
+  color: #718096;
+  font-size: 11px;
+}
+
+.incident-metadata-card dd {
+  color: #2f4059;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.incident-assignment-card {
+  padding: 25px 27px;
+  border-radius: 13px;
+}
+
+.incident-assignment-card form label {
+  color: #52627a;
+  font-size: 13px;
+}
+
+.incident-assignment-card form select {
+  min-height: 43px;
+  font-size: 13px;
+}
+
+.incident-updates-panel,
+.incident-history-panel {
+  padding: 29px 32px;
+  border-color: var(--devops-border);
+  border-radius: 14px;
+  box-shadow: var(--devops-shadow);
+}
+
+.incident-updates-heading h2,
+.incident-history-heading h2 {
+  font-size: 21px;
+}
+
+.incident-updates-heading p,
+.incident-history-heading p,
+.incident-updates-message,
+.incident-updates-empty,
+.incident-history-message,
+.incident-history-empty {
+  color: #66758c;
+  font-size: 13px;
+}
+
+.incident-update-meta span,
+.incident-history-meta strong {
+  color: #2d3d55;
+  font-size: 14px;
+}
+
+.incident-update-meta time,
+.incident-history-meta time {
+  color: #718096;
+  font-size: 12px;
+}
+
+.incident-update-item > p,
+.incident-history-entry > p {
+  color: #43536b;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.incident-update-form label {
+  font-size: 14px;
+}
+
+.incident-update-form textarea {
+  min-height: 130px;
+  border-color: #d8e0eb;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+/* Activity timeline */
+.activity-list.activity-timeline {
+  padding: 12px 27px 15px;
+}
+
+.activity-timeline .activity-item {
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 25px;
+}
+
+.activity-timeline-marker {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+
+.activity-timeline .activity-item-heading strong {
+  color: #26364e;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.activity-event-type {
+  font-size: 10px;
+}
+
+.activity-timeline .activity-incident {
+  color: #586980;
+  font-size: 13px;
+}
+
+.activity-timeline .activity-item-heading time {
+  color: #718096;
+  font-size: 12px;
+}
+
+.activity-timeline .activity-details {
+  color: #43536b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.activity-pagination {
+  gap: 14px;
+  color: #68778e;
+  font-size: 12px;
+}
+
+/* Login and feedback messages */
+.login-card {
+  max-width: 460px;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 20px 65px rgb(23 34 56 / 8%);
+}
+
+.login-heading h1 {
+  font-size: 29px;
+}
+
+.login-heading p {
+  color: #66758c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.login-form label {
+  font-size: 13px;
+}
+
+.login-form input {
+  min-height: 46px;
+}
+
+.login-footnote {
+  color: #718096;
+  font-size: 11px;
+}
+
+.error-banner,
+.success-banner,
+.login-error {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Footer */
+.page-footer {
+  padding-top: 27px;
+  color: #7b899d;
+  font-size: 12px;
+}
+
+.page-footer span:first-child {
+  color: #52627a;
+}
+
+/* Tablet adjustments */
+@media (max-width: 1200px) {
+  .page-content {
+    padding: 34px 28px;
+  }
+
+  .topbar {
+    padding: 0 28px;
+  }
+
+  .engineering-metrics-visuals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compact navigation and content on smaller screens */
+@media (max-width: 760px) {
+  .sidebar {
+    padding: 17px 15px;
+  }
+
+  .brand strong {
+    font-size: 17px;
+  }
+
+  .navigation {
+    gap: 6px;
+    margin-top: 15px;
+  }
+
+  .nav-item {
+    min-height: 39px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .topbar {
+    height: 59px;
+    padding: 0 18px;
+  }
+
+  .page-content {
+    padding: 28px 18px;
+  }
+
+  .page-heading {
+    margin-bottom: 25px;
+  }
+
+  .page-heading h1 {
+    font-size: 29px;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+  }
+
+  .panel-heading {
+    padding: 21px 19px 18px;
+  }
+
+  .panel-heading h2 {
+    font-size: 18px;
+  }
+
+  .table-toolbar {
+    padding: 0 19px 16px;
+  }
+
+  .incident-table th {
+    padding: 13px 14px;
+    font-size: 10px;
+  }
+
+  .incident-table td {
+    padding: 15px 14px;
+    font-size: 12px;
+  }
+
+  .incident-title {
+    font-size: 13px;
+  }
+
+  .engineering-metrics-panel .metric-card {
+    padding: 19px;
+  }
+
+  .incident-trend-card,
+  .engineering-severity-card,
+  .engineering-service-card,
+  .engineering-status-card,
+  .engineering-assignment-card,
+  .engineering-workload-card {
+    padding: 22px 19px;
+  }
+
+  .engineering-workload-row {
+    grid-template-columns: minmax(0, 1fr) 50px;
+    gap: 10px 13px;
+  }
+
+  .engineering-workload-info {
+    grid-column: 1;
+  }
+
+  .engineering-workload-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .engineering-workload-percentage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .incident-updates-panel,
+  .incident-history-panel {
+    padding: 23px 19px;
+  }
+
+  .activity-list.activity-timeline {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
+/* Phone layout */
+@media (max-width: 600px) {
+  .page-content {
+    padding: 24px 14px;
+  }
+
+  .page-heading h1 {
+    font-size: 27px;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+  }
+
+  .metrics-grid,
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .metric-card,
+  .engineering-metrics-panel .metric-card {
+    padding: 16px;
+  }
+
+  .metric-label,
+  .engineering-metrics-panel .metric-label {
+    font-size: 11px;
+  }
+
+  .metric-value,
+  .engineering-metrics-panel .metric-value {
+    font-size: 27px;
+  }
+
+  .metric-note,
+  .engineering-metrics-panel .metric-note {
+    font-size: 11px;
+  }
+
+  .panel-heading {
+    padding: 19px 16px;
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0 16px 15px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .table-footer {
+    min-height: 60px;
+    padding: 0 14px;
+  }
+
+  .table-footer > span {
+    font-size: 11px;
+  }
+
+  .engineering-metrics-panel {
+    gap: 18px;
+  }
+
+  .engineering-metrics-panel .metric-card {
+    border-radius: 12px;
+  }
+
+  .incident-trend-card,
+  .engineering-severity-card,
+  .engineering-service-card,
+  .engineering-status-card,
+  .engineering-assignment-card,
+  .engineering-workload-card {
+    padding: 19px 15px;
+    border-radius: 12px;
+  }
+
+  .incident-trend-card h2,
+  .incident-trend-card h3,
+  .engineering-severity-heading h2,
+  .engineering-service-heading h2,
+  .engineering-status-heading h2,
+  .engineering-assignment-heading h2,
+  .engineering-workload-heading h2 {
+    font-size: 17px;
+  }
+
+  .engineering-severity-heading p,
+  .engineering-service-heading p,
+  .engineering-status-heading p,
+  .engineering-assignment-heading p,
+  .engineering-workload-heading p {
+    font-size: 12px;
+  }
+
+  .engineering-severity-row {
+    grid-template-columns: minmax(85px, 1fr) minmax(45px, 1.4fr) 45px;
+    gap: 8px;
+  }
+
+  .engineering-severity-label {
+    font-size: 11px;
+  }
+
+  .engineering-service-row {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    gap: 9px 12px;
+  }
+
+  .engineering-service-info {
+    grid-column: 1 / -1;
+  }
+
+  .engineering-service-track {
+    grid-column: 1;
+  }
+
+  .engineering-service-percentage {
+    grid-column: 2;
+  }
+
+  .engineering-status-row {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+  }
+
+  .engineering-status-info {
+    grid-column: 1;
+  }
+
+  .engineering-status-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .engineering-status-percentage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .engineering-assignment-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .engineering-assignment-stat {
+    padding: 16px;
+  }
+
+  .engineering-workload-row {
+    grid-template-columns: minmax(0, 1fr) 45px;
+    padding: 14px 4px;
+  }
+
+  .engineering-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .engineering-pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .incident-hero {
+    padding: 22px 18px;
+  }
+
+  .incident-hero h1 {
+    font-size: 25px;
+  }
+
+  .incident-hero .incident-summary {
+    font-size: 14px;
+  }
+
+  .incident-detail-layout-redesigned {
+    padding: 13px;
+  }
+
+  .incident-action-card,
+  .incident-metadata-card {
+    padding: 16px;
+  }
+
+  .incident-metadata-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .incident-assignment-card {
+    padding: 19px 16px;
+  }
+
+  .incident-assignment-card form select,
+  .incident-assignment-card form .primary-button {
+    width: 100%;
+  }
+
+  .incident-updates-panel,
+  .incident-history-panel {
+    padding: 21px 16px;
+  }
+
+  .incident-updates-heading h2,
+  .incident-history-heading h2 {
+    font-size: 19px;
+  }
+
+  .login-card {
+    padding: 29px 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .metrics-grid,
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
