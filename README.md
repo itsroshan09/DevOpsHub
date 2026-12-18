@@ -319,6 +319,27 @@ src/main/resources/db/migration/
 
 Existing migrations should not be modified after they have been applied to a shared database. New schema changes should be introduced through new versioned migrations.
 
+## Screenshots
+
+<img width="1912" height="981" alt="image" src="https://github.com/user-attachments/assets/e7914194-2807-41eb-8b74-7a82990b576f" />
+
+<img width="1917" height="983" alt="image" src="https://github.com/user-attachments/assets/8032b7de-98d5-4c5b-a7cb-e32cc80b879d" />
+<img width="1917" height="988" alt="image" src="https://github.com/user-attachments/assets/bdcb7b50-1d0b-4ad8-9749-70e954a4e520" />
+<img width="1917" height="985" alt="image" src="https://github.com/user-attachments/assets/2c6defd8-f25e-44a6-a51e-289d3fee4f82" />
+<img width="1917" height="992" alt="image" src="https://github.com/user-attachments/assets/2c9def76-5d61-452d-84a6-c13975c5cad3" />
+<img width="1917" height="987" alt="image" src="https://github.com/user-attachments/assets/57a5687d-81f5-4989-b4a1-e51027b273a7" />
+<img width="1917" height="987" alt="image" src="https://github.com/user-attachments/assets/4168d43c-bd89-425a-b23a-960aedb81a5d" />
+<img width="1917" height="992" alt="image" src="https://github.com/user-attachments/assets/cb0d2570-0e1c-4ad5-8bdf-c87db2dae051" />
+<img width="1917" height="988" alt="image" src="https://github.com/user-attachments/assets/acb155f1-754d-49ef-aa74-9e958028e2f3" />
+<img width="1917" height="985" alt="image" src="https://github.com/user-attachments/assets/d9b4ca2a-7ee8-4213-8d93-033ecef70d29" />
+
+
+
+
+
+
+
+
 ## Getting Started
 
 You can run DevOpsHub locally using Docker Compose or run the backend directly.
