@@ -1908,6 +1908,7 @@ function App() {
                 <strong>{currentUser?.displayName || 'DevOpsHub User'}</strong>
                 <small>{currentUser?.role || 'Signed in'}</small>
               </div>
+              <b>
               <button
                   className="logout-button"
                   type="button"
@@ -1916,7 +1917,7 @@ function App() {
                   aria-label="Sign out of DevOpsHub"
               >
                 Sign out
-              </button>
+              </button></b>
             </div>
           </div>
         </aside>
