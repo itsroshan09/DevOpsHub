@@ -4436,3 +4436,441 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* =========================================================
+   ACCOUNT IDENTITY AND TOP-RIGHT PROFILE MENU
+   ========================================================= */
+
+.profile {
+  min-width: 0;
+}
+
+.profile-copy strong {
+  color: #f3f6fc;
+  font-size: 12px;
+}
+
+.profile-copy small {
+  color: #a9b6ca;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.account-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.account-menu-trigger {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px #eef2ff;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.account-menu-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px #dfe7ff;
+}
+
+.account-menu-trigger:focus-visible {
+  outline: 3px solid rgb(76 114 239 / 35%);
+  outline-offset: 4px;
+}
+
+.account-menu-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 13px);
+  right: 0;
+  width: min(320px, calc(100vw - 30px));
+  padding: 16px;
+  border: 1px solid #e1e7f0;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 16px 45px rgb(20 35 60 / 16%);
+  animation: account-menu-enter 140ms ease-out;
+}
+
+@keyframes account-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.account-menu-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 2px 1px 15px;
+}
+
+.account-menu-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 12px;
+}
+
+.account-menu-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-menu-copy strong {
+  overflow: hidden;
+  color: #1d2b42;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu-copy span {
+  overflow: hidden;
+  color: #718096;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu-role {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 1px;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.account-menu-role span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.account-menu-role strong {
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: #3f5fc5;
+  background: #eef2ff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.account-menu-signout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  padding: 10px 9px;
+  border: 0;
+  border-radius: 8px;
+  color: #b42318;
+  background: #fff5f5;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.account-menu-signout:hover {
+  background: #feecec;
+}
+
+.account-menu-signout span {
+  font-size: 17px;
+}
+
+@media (max-width: 600px) {
+  .account-menu-popover {
+    right: -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu-popover {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   ENGINEERING METRICS — KPI CARD GRID FIX
+   The metrics page has two KPI cards, so use two columns
+   instead of reserving an empty third column.
+   ========================================================= */
+
+.engineering-metrics-panel > .metrics-grid,
+.engineering-metrics-panel .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 100%;
+  align-items: stretch;
+  gap: 20px;
+  margin: 0;
+}
+
+.engineering-metrics-panel .metric-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .engineering-metrics-panel > .metrics-grid,
+  .engineering-metrics-panel .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+/* =========================================================
+   ENGINEERING METRICS — COMPACT KPI CARDS
+   Keep the KPI cards compact and left-aligned. The analytics
+   charts below retain their existing wider two-column layout.
+   ========================================================= */
+
+.engineering-metrics-panel > .metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(260px, 350px)) !important;
+  justify-content: start !important;
+  align-items: stretch;
+  width: 100%;
+  max-width: 740px !important;
+  gap: 18px !important;
+  margin: 0 0 6px !important;
+}
+
+.engineering-metrics-panel > .metrics-grid > .metric-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 176px;
+  padding: 22px 24px !important;
+  box-sizing: border-box;
+}
+
+.engineering-metrics-panel > .metrics-grid > .metric-card .metric-value {
+  margin-top: 14px;
+  font-size: 34px;
+}
+
+.engineering-metrics-panel > .metrics-grid > .metric-card .metric-note {
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .engineering-metrics-panel > .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .engineering-metrics-panel > .metrics-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 100% !important;
+  }
+
+  .engineering-metrics-panel > .metrics-grid > .metric-card {
+    min-height: 150px;
+  }
+}
+
+/* =========================================================
+   FINAL OVERRIDE — FIXED COMPACT KPI CARD WIDTH
+   Applies only to the two KPI cards in Engineering Metrics.
+   Does not change the full-width metrics panel or chart grid.
+   ========================================================= */
+
+.engineering-metrics-panel > .metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 300px) !important;
+  grid-auto-flow: row;
+  justify-content: start !important;
+  justify-items: stretch;
+  align-items: stretch;
+  width: max-content !important;
+  max-width: 100% !important;
+  gap: 16px !important;
+  margin: 0 0 6px !important;
+}
+
+.engineering-metrics-panel > .metrics-grid > .metric-card {
+  width: 300px !important;
+  max-width: 300px !important;
+  min-width: 0 !important;
+  min-height: 160px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .engineering-metrics-panel > .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+
+  .engineering-metrics-panel > .metrics-grid > .metric-card {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .engineering-metrics-panel > .metrics-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* =========================================================
+   ENGINEERING METRICS — PANEL SPACING & PERIOD CONTROL
+   Give the main white panel proper internal breathing room.
+   Keep the reporting-period control compact and beside title.
+   ========================================================= */
+
+.engineering-metrics-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 26px !important;
+  padding: 28px 30px 30px !important;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.engineering-metrics-panel > .panel-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 0 0 4px !important;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.engineering-metrics-panel > .panel-heading > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.engineering-metrics-panel > .panel-heading h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.engineering-metrics-panel > .panel-heading p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.engineering-metrics-panel > .panel-heading .user-filter-control {
+  display: grid;
+  flex: 0 0 190px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  width: 190px;
+  min-width: 170px;
+  margin: 0;
+}
+
+.engineering-metrics-panel > .panel-heading .user-filter-control label {
+  display: block;
+  margin: 0;
+  color: #52627a;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.engineering-metrics-panel > .panel-heading .user-filter-control select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8e0eb;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: #2f4059;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.engineering-metrics-panel > .panel-heading .user-filter-control select:focus {
+  border-color: #7893f1;
+  outline: 3px solid rgb(69 107 232 / 12%);
+}
+
+.engineering-metrics-panel > .metrics-grid {
+  margin-top: 0 !important;
+  margin-bottom: 2px !important;
+}
+
+.engineering-metrics-panel > .engineering-metrics-visuals {
+  margin-top: 2px;
+  gap: 22px;
+}
+
+.engineering-metrics-panel .incident-trend-card,
+.engineering-metrics-panel .engineering-severity-card,
+.engineering-metrics-panel .engineering-service-card,
+.engineering-metrics-panel .engineering-status-card,
+.engineering-metrics-panel .engineering-assignment-card,
+.engineering-metrics-panel .engineering-workload-card {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .engineering-metrics-panel {
+    gap: 21px !important;
+    padding: 22px 20px 24px !important;
+  }
+
+  .engineering-metrics-panel > .panel-heading {
+    align-items: stretch !important;
+  }
+
+  .engineering-metrics-panel > .panel-heading .user-filter-control {
+    flex-basis: 175px;
+    width: 175px;
+    min-width: 155px;
+  }
+}
+
+@media (max-width: 560px) {
+  .engineering-metrics-panel {
+    gap: 18px !important;
+    padding: 19px 15px 20px !important;
+  }
+
+  .engineering-metrics-panel > .panel-heading {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 15px;
+  }
+
+  .engineering-metrics-panel > .panel-heading .user-filter-control {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 260px;
+  }
+}

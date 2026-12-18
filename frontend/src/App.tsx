@@ -66,6 +66,20 @@ function formatHistoryType(type: string): string {
 
   return labels[type] ?? type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (char) => char.toUpperCase())
 }
+function getUserInitials(user: CurrentUser | null): string {
+  const name = user?.displayName?.trim()
+
+  if (name) {
+    return name
+        .split(/\\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('')
+  }
+
+  return user?.email?.slice(0, 2).toUpperCase() ?? 'DH'
+}
+
 type WorkspaceView =
     | 'dashboard'
     | 'incidents'
@@ -388,6 +402,7 @@ function App() {
   const [historyError, setHistoryError] = useState<string | null>(null)
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [userLoading, setUserLoading] = useState(false)
 // Admin user management
   const [users, setUsers] = useState<CurrentUser[]>([])
@@ -453,6 +468,7 @@ function App() {
   }
 
   async function handleLogout() {
+    setShowProfileMenu(false)
     try {
       await logout()
     } catch (err) {
@@ -1885,15 +1901,19 @@ function App() {
 
           <div className="sidebar-bottom">
             <div className="profile">
-              <div className="avatar">DH</div>
+              <div className="avatar" aria-hidden="true">
+                {getUserInitials(currentUser)}
+              </div>
               <div className="profile-copy">
-                <strong>{email || 'DevOpsHub User'}</strong>
-                <small>Signed in</small>
+                <strong>{currentUser?.displayName || 'DevOpsHub User'}</strong>
+                <small>{currentUser?.role || 'Signed in'}</small>
               </div>
               <button
                   className="logout-button"
                   type="button"
                   onClick={handleLogout}
+                  disabled={!currentUser && !token}
+                  aria-label="Sign out of DevOpsHub"
               >
                 Sign out
               </button>
@@ -1915,7 +1935,47 @@ function App() {
             </div>
 
             <div className="topbar-right">
-              <div className="avatar top-avatar" aria-label="DevOpsHub">DH</div>
+              <div className="account-menu">
+                <button
+                    className="avatar top-avatar account-menu-trigger"
+                    type="button"
+                    aria-label="Open account menu"
+                    aria-haspopup="menu"
+                    aria-expanded={showProfileMenu}
+                    onClick={() => setShowProfileMenu((open) => !open)}
+                >
+                  {getUserInitials(currentUser)}
+                </button>
+
+                {showProfileMenu && (
+                    <div className="account-menu-popover" role="menu">
+                      <div className="account-menu-identity">
+                        <div className="avatar account-menu-avatar" aria-hidden="true">
+                          {getUserInitials(currentUser)}
+                        </div>
+                        <div className="account-menu-copy">
+                          <strong>{currentUser?.displayName || 'DevOpsHub User'}</strong>
+                          <span>{currentUser?.email || 'Loading account…'}</span>
+                        </div>
+                      </div>
+
+                      <div className="account-menu-role">
+                        <span>Account role</span>
+                        <strong>{currentUser?.role || '—'}</strong>
+                      </div>
+
+                      <button
+                          className="account-menu-signout"
+                          type="button"
+                          role="menuitem"
+                          onClick={handleLogout}
+                      >
+                        <span aria-hidden="true">↪</span>
+                        Sign out
+                      </button>
+                    </div>
+                )}
+              </div>
             </div>
           </header>
 
