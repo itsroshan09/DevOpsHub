@@ -82,7 +82,10 @@ public class UserService {
     @Transactional
     public UserResponse deactivateUser(Long userId, Long actorId) {
 
-        User user = userRepository.findById(userId)
+        // Lock admins in a consistent order before locking the target user.
+        // This preserves the last-admin rule without reversing the auth lock order.
+        List<User> activeAdmins = userRepository.findActiveAdminsForUpdate();
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
         if (!user.isActive()) {
@@ -96,9 +99,6 @@ public class UserService {
         }
 
         if (user.getRole() == UserRole.ADMIN) {
-
-            List<User> activeAdmins =
-                    userRepository.findActiveAdminsForUpdate();
 
             if (activeAdmins.size() <= 1) {
                 throw new UserManagementConflictException(
@@ -120,7 +120,7 @@ public class UserService {
     @Transactional
     public UserResponse reactivateUser(Long userId) {
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
         if (!user.isActive()) {

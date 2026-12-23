@@ -16,6 +16,17 @@ public interface RefreshTokenRepository
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    // Lock the user before the token, matching the login/deactivation lock order.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select u from User u
+            where u.id = (select t.user.id from RefreshToken t
+                          where t.tokenHash = :tokenHash)
+            """)
+    Optional<com.roshan.devopshub.user.User> findOwnerForUpdate(
+            @Param("tokenHash") String tokenHash
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select token

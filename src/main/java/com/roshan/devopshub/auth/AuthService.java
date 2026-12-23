@@ -59,7 +59,7 @@ public class AuthService {
         String normalizedEmail =
                 request.email().trim().toLowerCase(Locale.ROOT);
 
-        User user = userRepository.findByEmail(normalizedEmail)
+        User user = userRepository.findByEmailForUpdate(normalizedEmail)
                 .orElseThrow(InvalidCredentialsException::new);
 
         if (!user.isActive()
@@ -69,6 +69,9 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
+        // The user row is locked until commit: concurrent logins are serialized.
+        user.startSession();
+        refreshTokenService.revokeAllForUser(user.getId());
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = refreshTokenService.create(user);
 
