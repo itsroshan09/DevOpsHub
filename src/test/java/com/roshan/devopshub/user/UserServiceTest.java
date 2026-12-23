@@ -49,12 +49,15 @@ class UserServiceTest {
                 UserRole.RESPONDER
         );
 
-        when(userRepository.findById(2L))
+        responder.startSession();
+        assertNotNull(responder.getActiveSessionId());
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(responder));
 
         UserResponse response = userService.deactivateUser(2L, 1L);
 
         assertFalse(responder.isActive());
+        assertNull(responder.getActiveSessionId());
         assertFalse(response.active());
 
         verify(refreshTokenRepository)
@@ -69,7 +72,7 @@ class UserServiceTest {
                 UserRole.ADMIN
         );
 
-        when(userRepository.findById(1L))
+        when(userRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(user));
 
         assertThrows(
@@ -90,7 +93,7 @@ class UserServiceTest {
                 UserRole.ADMIN
         );
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(admin));
 
         when(userRepository.findActiveAdminsForUpdate())
@@ -120,7 +123,7 @@ class UserServiceTest {
                 UserRole.ADMIN
         );
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(adminToDeactivate));
 
         when(userRepository.findActiveAdminsForUpdate())
@@ -147,20 +150,21 @@ class UserServiceTest {
 
         user.deactivate();
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(user));
 
         UserResponse response = userService.reactivateUser(2L);
 
         assertTrue(user.isActive());
         assertTrue(response.active());
+        assertNull(user.getActiveSessionId());
 
         verifyNoInteractions(refreshTokenRepository);
     }
 
     @Test
     void shouldThrowExceptionWhenUserDoesNotExist() {
-        when(userRepository.findById(99L))
+        when(userRepository.findByIdForUpdate(99L))
                 .thenReturn(Optional.empty());
 
         assertThrows(
@@ -181,7 +185,7 @@ class UserServiceTest {
 
         user.deactivate();
 
-        when(userRepository.findById(2L))
+        when(userRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(user));
 
         UserResponse response = userService.deactivateUser(2L, 1L);
@@ -190,6 +194,6 @@ class UserServiceTest {
         assertFalse(user.isActive());
 
         verifyNoInteractions(refreshTokenRepository);
-        verify(userRepository, never()).findActiveAdminsForUpdate();
+        verify(userRepository).findActiveAdminsForUpdate();
     }
 }

@@ -141,6 +141,7 @@ class SecurityConfigTest {
         Claims claims = Jwts.claims()
                 .subject("999")
                 .add("role", "ADMIN")
+                .add("sid", "test-session-" + token)
                 .build();
 
         @SuppressWarnings("unchecked")
@@ -166,6 +167,7 @@ class SecurityConfigTest {
         Claims claims = Jwts.claims()
                 .subject("1")
                 .add("role", "ADMIN")
+                .add("sid", "test-session-" + token)
                 .build();
 
         @SuppressWarnings("unchecked")
@@ -179,6 +181,7 @@ class SecurityConfigTest {
         when(user.getRole()).thenReturn(UserRole.VIEWER);
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(user.isActive()).thenReturn(true);
+        when(user.getActiveSessionId()).thenReturn("test-session-" + token);
         mockMvc.perform(get("/test/security/current-role")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -264,6 +267,7 @@ class SecurityConfigTest {
         Claims claims = Jwts.claims()
                 .subject(userId.toString())
                 .add("role", "ADMIN")
+                .add("sid", "test-session-" + token)
                 .build();
 
         @SuppressWarnings("unchecked")
@@ -276,6 +280,7 @@ class SecurityConfigTest {
         when(user.getId()).thenReturn(userId);
         when(user.getRole()).thenReturn(databaseRole);
         when(user.isActive()).thenReturn(true);
+        when(user.getActiveSessionId()).thenReturn("test-session-" + token);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     }
     private void stubEmptyActivityPage() {
@@ -548,6 +553,7 @@ class SecurityConfigTest {
                 .thenReturn(java.time.Instant.parse("2026-01-01T00:00:00Z"));
         when(userRepository.findById(31L)).thenReturn(java.util.Optional.of(user));
         when(user.isActive()).thenReturn(true);
+        when(user.getActiveSessionId()).thenReturn("test-session-" + token);
         mockMvc.perform(get("/api/users/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -955,7 +961,7 @@ class SecurityConfigTest {
         String token = "admin-assignable-users-token";
         mockAuthenticatedUser(51L, UserRole.ADMIN, token);
 
-        when(userRepository.findByRoleInOrderByDisplayNameAsc(
+        when(userRepository.findByRoleInAndActiveTrueOrderByDisplayNameAsc(
                 List.of(UserRole.ADMIN, UserRole.RESPONDER)
         )).thenReturn(List.of());
 
@@ -1045,7 +1051,7 @@ class SecurityConfigTest {
         String token = "responder-assignable-users-token";
         mockAuthenticatedUser(52L, UserRole.RESPONDER, token);
 
-        when(userRepository.findByRoleInOrderByDisplayNameAsc(
+        when(userRepository.findByRoleInAndActiveTrueOrderByDisplayNameAsc(
                 List.of(UserRole.ADMIN, UserRole.RESPONDER)
         )).thenReturn(List.of());
 
@@ -1066,7 +1072,7 @@ class SecurityConfigTest {
                 .andExpect(status().isForbidden());
 
         verify(userRepository, never())
-                .findByRoleInOrderByDisplayNameAsc(anyCollection());
+                .findByRoleInAndActiveTrueOrderByDisplayNameAsc(anyCollection());
     }
 
     @Test
@@ -1155,4 +1161,40 @@ class SecurityConfigTest {
         verify(activityService).getActivity(any(Pageable.class));
     }
 
+    @Test
+    void protectedEndpointShouldRejectReplacedSession() throws Exception {
+        String token = "replaced-session-token";
+        mockAuthenticatedUser(61L, UserRole.ADMIN, token);
+        User user = userRepository.findById(61L).orElseThrow();
+        when(user.getActiveSessionId()).thenReturn("replacement-session");
+
+        mockMvc.perform(get("/api/incidents").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(incidentService);
+    }
+
+    @Test
+    void protectedEndpointShouldRejectTokenWithoutSessionClaim() throws Exception {
+        String token = "legacy-token";
+        mockAuthenticatedUser(62L, UserRole.ADMIN, token);
+        Jws<Claims> parsed = jwtService.parseAccessToken(token);
+        when(parsed.getPayload()).thenReturn(Jwts.claims().subject("62")
+                .add("role", "ADMIN").build());
+
+        mockMvc.perform(get("/api/incidents").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(incidentService);
+    }
+
+    @Test
+    void protectedEndpointShouldRejectEndedSession() throws Exception {
+        String token = "ended-session-token";
+        mockAuthenticatedUser(63L, UserRole.ADMIN, token);
+        User user = userRepository.findById(63L).orElseThrow();
+        when(user.getActiveSessionId()).thenReturn(null);
+
+        mockMvc.perform(get("/api/incidents").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(incidentService);
+    }
 }
