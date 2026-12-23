@@ -32,6 +32,7 @@ class JwtServiceTest {
 
         when(user.getId()).thenReturn(42L);
         when(user.getRole()).thenReturn(UserRole.RESPONDER);
+        when(user.getActiveSessionId()).thenReturn("test-session-id");
 
         String token = jwtService.generateAccessToken(user);
 
@@ -39,6 +40,7 @@ class JwtServiceTest {
 
         assertEquals("42", claims.getSubject());
         assertEquals("RESPONDER", claims.get("role"));
+        assertEquals("test-session-id", claims.get("sid", String.class));
         assertTrue(claims.getExpiration().after(new Date()));
     }
 

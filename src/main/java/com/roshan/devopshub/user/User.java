@@ -41,6 +41,9 @@ public class User {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "active_session_id", length = 36)
+    private String activeSessionId;
+
     protected User() {
         // Required by JPA.
     }
@@ -88,8 +91,21 @@ public class User {
         return active;
     }
 
+    public String getActiveSessionId() {
+        return activeSessionId;
+    }
+
+    public void startSession() {
+        this.activeSessionId = java.util.UUID.randomUUID().toString();
+    }
+
+    public void endSession() {
+        this.activeSessionId = null;
+    }
+
     public void deactivate() {
         this.active = false;
+        endSession();
     }
 
     public void reactivate() {

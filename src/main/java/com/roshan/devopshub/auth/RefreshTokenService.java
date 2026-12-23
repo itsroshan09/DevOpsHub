@@ -40,7 +40,15 @@ public class RefreshTokenService {
     }
 
     @Transactional
+    public void revokeAllForUser(Long userId) {
+        refreshTokenRepository.revokeAllActiveByUserId(userId, Instant.now());
+    }
+
+    @Transactional
     public String create(User user) {
+        if (!user.isActive() || user.getActiveSessionId() == null) {
+            throw new InvalidRefreshTokenException();
+        }
         byte[] randomBytes = new byte[32];
         secureRandom.nextBytes(randomBytes);
 
@@ -71,6 +79,9 @@ public class RefreshTokenService {
 
         String tokenHash = hash(rawToken);
 
+        User user = refreshTokenRepository.findOwnerForUpdate(tokenHash)
+                .orElseThrow(InvalidRefreshTokenException::new);
+
         var optionalToken =
                 refreshTokenRepository.findByTokenHashForUpdate(tokenHash);
 
@@ -93,9 +104,7 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException();
         }
 
-        User user = current.getUser();
-
-        if (!user.isActive()) {
+        if (!user.isActive() || !belongsToActiveSession(current, user)) {
             throw new InvalidRefreshTokenException();
         }
 
@@ -116,8 +125,20 @@ public class RefreshTokenService {
             return;
         }
 
-        refreshTokenRepository.findByTokenHash(hash(rawToken))
-                .ifPresent(RefreshToken::revoke);
+        String tokenHash = hash(rawToken);
+        refreshTokenRepository.findOwnerForUpdate(tokenHash).ifPresent(user ->
+                refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
+                        .filter(RefreshToken::isUsable)
+                        .filter(token -> belongsToActiveSession(token, user))
+                        .ifPresent(token -> {
+                            user.endSession();
+                            revokeAllForUser(user.getId());
+                        }));
+    }
+
+    private boolean belongsToActiveSession(RefreshToken token, User user) {
+        return user.getActiveSessionId() != null
+                && user.getActiveSessionId().equals(token.getSessionId());
     }
 
     private String hash(String rawToken) {

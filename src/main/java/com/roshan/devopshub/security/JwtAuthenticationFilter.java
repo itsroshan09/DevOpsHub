@@ -69,7 +69,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             User user = userOptional.get();
 
-            if (!user.isActive()) {
+            String sessionId = parsed.getPayload().get("sid", String.class);
+            if (!user.isActive()
+                    || user.getActiveSessionId() == null
+                    || !user.getActiveSessionId().equals(sessionId)) {
                 SecurityContextHolder.clearContext();
             } else {
                 var authentication =

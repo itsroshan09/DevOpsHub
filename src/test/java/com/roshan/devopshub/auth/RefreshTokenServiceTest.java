@@ -31,6 +31,7 @@ class RefreshTokenServiceTest {
                 "Test User",
                 UserRole.VIEWER
         );
+        user.startSession();
 
         RefreshToken[] saved = new RefreshToken[1];
 
@@ -47,6 +48,7 @@ class RefreshTokenServiceTest {
         assertNotEquals(rawToken, saved[0].getTokenHash());
         assertEquals(64, saved[0].getTokenHash().length());
         assertEquals(user, saved[0].getUser());
+        assertEquals(user.getActiveSessionId(), saved[0].getSessionId());
         assertTrue(saved[0].getExpiresAt().isAfter(Instant.now()));
 
         verify(repository).save(any(RefreshToken.class));
@@ -59,6 +61,7 @@ class RefreshTokenServiceTest {
                 "Test User",
                 UserRole.VIEWER
         );
+        user.startSession();
 
         when(repository.save(any(RefreshToken.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -76,6 +79,7 @@ class RefreshTokenServiceTest {
                 "Test User",
                 UserRole.VIEWER
         );
+        user.startSession();
 
         RefreshToken current = new RefreshToken(
                 user,
@@ -83,12 +87,15 @@ class RefreshTokenServiceTest {
                 Instant.now().plusSeconds(3600)
         );
 
+        when(repository.findOwnerForUpdate(anyString()))
+                .thenReturn(Optional.of(user));
         when(repository.findByTokenHashForUpdate(anyString()))
                 .thenReturn(Optional.of(current));
 
         when(repository.save(any(RefreshToken.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        String sessionId = user.getActiveSessionId();
         RefreshTokenService.RotationResult result =
                 service.rotate("presented-refresh-token");
 
@@ -96,13 +103,15 @@ class RefreshTokenServiceTest {
         assertNotNull(result.refreshToken());
         assertNotEquals("presented-refresh-token", result.refreshToken());
         assertEquals(user, result.user());
-
-        verify(repository).save(any(RefreshToken.class));
+        assertEquals(sessionId, user.getActiveSessionId());
+        var replacement = org.mockito.ArgumentCaptor.forClass(RefreshToken.class);
+        verify(repository).save(replacement.capture());
+        assertEquals(sessionId, replacement.getValue().getSessionId());
     }
 
     @Test
     void rotateShouldRejectUnknownToken() {
-        when(repository.findByTokenHashForUpdate(anyString()))
+        when(repository.findOwnerForUpdate(anyString()))
                 .thenReturn(Optional.empty());
 
         assertThrows(
@@ -120,6 +129,7 @@ class RefreshTokenServiceTest {
                 "Test User",
                 UserRole.VIEWER
         );
+        user.startSession();
 
         RefreshToken expired = new RefreshToken(
                 user,
@@ -127,6 +137,8 @@ class RefreshTokenServiceTest {
                 Instant.now().minusSeconds(60)
         );
 
+        when(repository.findOwnerForUpdate(anyString()))
+                .thenReturn(Optional.of(user));
         when(repository.findByTokenHashForUpdate(anyString()))
                 .thenReturn(Optional.of(expired));
 
@@ -145,6 +157,7 @@ class RefreshTokenServiceTest {
                 "Test User",
                 UserRole.VIEWER
         );
+        user.startSession();
 
         RefreshToken revoked = new RefreshToken(
                 user,
@@ -153,6 +166,8 @@ class RefreshTokenServiceTest {
         );
         revoked.revoke();
 
+        when(repository.findOwnerForUpdate(anyString()))
+                .thenReturn(Optional.of(user));
         when(repository.findByTokenHashForUpdate(anyString()))
                 .thenReturn(Optional.of(revoked));
 
@@ -166,12 +181,12 @@ class RefreshTokenServiceTest {
 
     @Test
     void revokeShouldNotFailWhenTokenIsUnknown() {
-        when(repository.findByTokenHash(anyString()))
+        when(repository.findOwnerForUpdate(anyString()))
                 .thenReturn(Optional.empty());
 
         assertDoesNotThrow(() -> service.revoke("unknown-token"));
 
-        verify(repository).findByTokenHash(anyString());
+        verify(repository).findOwnerForUpdate(anyString());
     }
 
     @Test
@@ -180,5 +195,58 @@ class RefreshTokenServiceTest {
                 IllegalArgumentException.class,
                 () -> new RefreshTokenService(repository, 0)
         );
+    }
+
+    @Test
+    void rotateShouldRejectTokenFromReplacedSession() {
+        User user = new User("test@example.com", "Test User", UserRole.VIEWER);
+        user.startSession();
+        RefreshToken stale = new RefreshToken(user, "old-hash", Instant.now().plusSeconds(3600));
+        user.startSession();
+        String activeSession = user.getActiveSessionId();
+        when(repository.findOwnerForUpdate(anyString())).thenReturn(Optional.of(user));
+        when(repository.findByTokenHashForUpdate(anyString())).thenReturn(Optional.of(stale));
+
+        assertThrows(InvalidRefreshTokenException.class, () -> service.rotate("old-token"));
+        assertEquals(activeSession, user.getActiveSessionId());
+        verify(repository, never()).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void logoutFromReplacedSessionShouldNotEndCurrentSession() {
+        User user = new User("test@example.com", "Test User", UserRole.VIEWER);
+        user.startSession();
+        RefreshToken stale = new RefreshToken(user, "old-hash", Instant.now().plusSeconds(3600));
+        user.startSession();
+        String activeSession = user.getActiveSessionId();
+        when(repository.findOwnerForUpdate(anyString())).thenReturn(Optional.of(user));
+        when(repository.findByTokenHashForUpdate(anyString())).thenReturn(Optional.of(stale));
+
+        service.revoke("old-token");
+
+        assertEquals(activeSession, user.getActiveSessionId());
+        verify(repository, never()).revokeAllActiveByUserId(any(), any());
+    }
+
+    @Test
+    void logoutFromCurrentSessionShouldEndSessionAndRevokeTokens() {
+        User user = new User("test@example.com", "Test User", UserRole.VIEWER);
+        org.springframework.test.util.ReflectionTestUtils.setField(user, "id", 42L);
+        user.startSession();
+        RefreshToken current = new RefreshToken(user, "hash", Instant.now().plusSeconds(3600));
+        when(repository.findOwnerForUpdate(anyString())).thenReturn(Optional.of(user));
+        when(repository.findByTokenHashForUpdate(anyString())).thenReturn(Optional.of(current));
+
+        service.revoke("current-token");
+
+        assertNull(user.getActiveSessionId());
+        verify(repository).revokeAllActiveByUserId(eq(42L), any(Instant.class));
+    }
+
+    @Test
+    void createShouldRejectUserWithoutActiveSession() {
+        User user = new User("test@example.com", "Test User", UserRole.VIEWER);
+        assertThrows(InvalidRefreshTokenException.class, () -> service.create(user));
+        verifyNoInteractions(repository);
     }
 }

@@ -100,8 +100,9 @@ class AuthServiceTest {
                 UserRole.VIEWER
         );
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        org.springframework.test.util.ReflectionTestUtils.setField(user, "id", 42L);
 
-        when(userRepository.findByEmail("test@example.com"))
+        when(userRepository.findByEmailForUpdate("test@example.com"))
                 .thenReturn(Optional.of(user));
         when(jwtService.generateAccessToken(user))
                 .thenReturn("signed-test-token");
@@ -120,13 +121,15 @@ class AuthServiceTest {
         assertEquals("signed-test-token", response.accessToken());
         assertEquals("Bearer", response.tokenType());
         assertEquals(900L, response.expiresIn());
+        assertNotNull(user.getActiveSessionId());
+        verify(refreshTokenService).revokeAllForUser(42L);
         verify(refreshTokenService).create(user);
         verify(jwtService).generateAccessToken(user);
     }
 
     @Test
     void loginShouldRejectUnknownEmail() {
-        when(userRepository.findByEmail("unknown@example.com"))
+        when(userRepository.findByEmailForUpdate("unknown@example.com"))
                 .thenReturn(Optional.empty());
 
         assertThrows(
@@ -153,7 +156,7 @@ class AuthServiceTest {
                 passwordEncoder.encode("Correct-Password-123!")
         );
 
-        when(userRepository.findByEmail("test@example.com"))
+        when(userRepository.findByEmailForUpdate("test@example.com"))
                 .thenReturn(Optional.of(user));
 
         assertThrows(
@@ -177,7 +180,7 @@ class AuthServiceTest {
                 UserRole.VIEWER
         );
 
-        when(userRepository.findByEmail("test@example.com"))
+        when(userRepository.findByEmailForUpdate("test@example.com"))
                 .thenReturn(Optional.of(user));
 
         assertThrows(
@@ -193,4 +196,35 @@ class AuthServiceTest {
         verify(jwtService, never()).generateAccessToken(any(User.class));
     }
 
+    @Test
+    void secondLoginShouldReplaceSessionAndRevokePreviousRefreshTokens() {
+        String password = "Strong-Test-Password-123!";
+        User user = new User("test@example.com", "Test User", UserRole.VIEWER);
+        org.springframework.test.util.ReflectionTestUtils.setField(user, "id", 42L);
+        user.setPasswordHash(passwordEncoder.encode(password));
+        when(userRepository.findByEmailForUpdate(user.getEmail()))
+                .thenReturn(Optional.of(user));
+        when(jwtService.generateAccessToken(user))
+                .thenAnswer(invocation -> user.getActiveSessionId());
+        when(refreshTokenService.create(user)).thenReturn("refresh-one", "refresh-two");
+        LoginRequest request = new LoginRequest(user.getEmail(), password);
+
+        AuthService.LoginResult first = authService.login(request);
+        String firstSession = user.getActiveSessionId();
+        AuthService.LoginResult second = authService.login(request);
+        String secondSession = user.getActiveSessionId();
+
+        assertNotNull(firstSession);
+        assertNotNull(secondSession);
+        assertNotEquals(firstSession, secondSession);
+        assertEquals(firstSession, first.response().accessToken());
+        assertEquals(secondSession, second.response().accessToken());
+        var order = inOrder(refreshTokenService, jwtService);
+        for (int i = 0; i < 2; i++) {
+            order.verify(refreshTokenService).revokeAllForUser(42L);
+            order.verify(jwtService).generateAccessToken(user);
+            order.verify(refreshTokenService).create(user);
+            order.verify(jwtService).getExpirationSeconds();
+        }
+    }
 }

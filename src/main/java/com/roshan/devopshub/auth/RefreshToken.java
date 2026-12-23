@@ -43,6 +43,9 @@ public class RefreshToken {
     @Column(name = "token_hash", nullable = false, length = 64)
     private String tokenHash;
 
+    @Column(name = "session_id", length = 36)
+    private String sessionId;
+
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
@@ -58,6 +61,7 @@ public class RefreshToken {
 
     public RefreshToken(User user, String tokenHash, Instant expiresAt) {
         this.user = user;
+        this.sessionId = user.getActiveSessionId();
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
     }
@@ -75,6 +79,10 @@ public class RefreshToken {
 
     public User getUser() {
         return user;
+    }
+
+    public String getSessionId() {
+        return sessionId;
     }
 
     public String getTokenHash() {
