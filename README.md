@@ -26,55 +26,15 @@
 
 ## Overview
 
-DevOpsHub lets engineering teams report an incident, assign an owner, track investigation updates and resolve or reopen the issue. Each incident connects an affected service to the people handling it and a history of changes.
+DevOpsHub is a full-stack engineering incident management platform built to help software teams manage technical incidents through a centralized application.
 
-## Why I built DevOpsHub
+In many engineering teams, incident information gets scattered across chat messages, emails, and spreadsheets. This makes it difficult to track ownership, understand investigation progress, and maintain a reliable history of important decisions.
 
-An incident can be marked resolved in a chat message while the engineer investigating it still has an open task. I wanted a single record to answer three questions. Which service is affected, who owns the next action and what evidence explains the latest status?
-
-That shaped the backend around two constraints. A state change must follow a valid transition, and the history explaining that change must survive with it. The frontend can guide a responder toward the right action, but the service enforces the rule for every client.
-
-### Trace a status change
-
-1. [IncidentController](src/main/java/com/roshan/devopshub/incident/IncidentController.java) exposes the HTTP operations for incidents.
-2. [IncidentService](src/main/java/com/roshan/devopshub/incident/IncidentService.java) checks the current state. An open incident must enter `IN_PROGRESS` before resolution. Reopening a resolved incident returns it to `IN_PROGRESS`.
-3. The service records the change and its audit event in one transaction. [IncidentAuditTransactionIntegrationTest](src/test/java/com/roshan/devopshub/incident/IncidentAuditTransactionIntegrationTest.java) covers the failure case where the audit insert fails and the status change must roll back.
-
-For a local run, jump to [Getting Started](#getting-started). For the storage model, see [Database Design](#database-design).
+DevOpsHub addresses this problem by providing a centralized workflow for reporting, assigning, investigating, tracking, and resolving incidents.
 
 The application is built as a **modular monolith** using Java and Spring Boot, with PostgreSQL for persistence and React with TypeScript for the frontend.
 
 > **Project scope:** DevOpsHub is an incident management platform. It does not automatically detect production outages or repair infrastructure.
-
-## Two implementation details worth reviewing
-
-### What happens when an audit insert fails?
-
-Consider a responder moving an incident from `OPEN` to `IN_PROGRESS`. If the status update commits but the audit write fails, the activity history no longer explains the state. The integration test deliberately exercises that failure path. The key assertion is the persisted status after rollback.
-
-### Why check a session ID on every authenticated request?
-
-A second login should replace the previous session. [AuthService](src/main/java/com/roshan/devopshub/auth/AuthService.java) revokes earlier refresh tokens, and [JwtAuthenticationFilter](src/main/java/com/roshan/devopshub/security/JwtAuthenticationFilter.java) compares the access token’s `sid` claim with the user’s active session. [Migration V13](src/main/resources/db/migration/V13__enforce_single_active_session.sql) introduces session columns and revokes older refresh tokens.
-
-This makes early invalidation possible at the cost of checking current account state. See [the second-login regression test](src/test/java/com/roshan/devopshub/auth/AuthServiceTest.java).
-
-## Local walkthrough after setup
-
-Follow [Getting Started](#getting-started) and use disposable accounts with the appropriate roles.
-
-| Step | Expected behavior |
-| --- | --- |
-| Create an incident against a sample service | The incident starts in `OPEN` and has an activity record. |
-| Attempt to resolve it immediately | The service rejects the skipped investigation state. |
-| Move to `IN_PROGRESS`, add an update and resolve | The incident history explains the sequence. |
-| Reopen the resolved incident | The status returns to `IN_PROGRESS`. |
-| Sign in again from a separate browser profile | A protected request with the earlier session should fail. |
-
-For a focused check, configure the database as described below and run the following from the repository root in PowerShell.
-
-```powershell
-.\mvnw.cmd "-Dtest=IncidentServiceTest,IncidentAuditTransactionIntegrationTest,AuthServiceTest" test
-```
 
 ## Project Quality & Verification
 
@@ -100,9 +60,19 @@ DevOpsHub is tested through automated backend and frontend test suites. The sing
 
 **Source Code:** [https://github.com/itsroshan09/DevOpsHub](https://github.com/itsroshan09/DevOpsHub)
 
-### Demo access
+### Demo Account
 
-Use a provisioned viewer account to explore the dashboard. The application permits one active session per account, so a second login can end an earlier session. For write operations, use a local development instance with test data.
+A dedicated read-only demo account is intended for visitors who want to explore the application without modifying data.
+
+| Field    | Value                            |
+| -------- | -------------------------------- |
+| Role     | VIEWER                           |
+| Email    | [redacted]                       |
+| Password | [redacted]                       |
+
+The demo credentials should belong to a dedicated account created specifically for public access. Do not publish personal account credentials or credentials that grant administrative access.
+
+**Demo session policy:** Only one active session is allowed per account. Another visitor logging in with the shared demo account may invalidate your session.
 
 **Note:** The backend is hosted on Render's free tier and may take some time to respond after a period of inactivity.
 
