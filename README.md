@@ -28,6 +28,12 @@
 
 DevOpsHub lets engineering teams report an incident, assign an owner, track investigation updates and resolve or reopen the issue. Each incident connects an affected service to the people handling it and a history of changes.
 
+## Why I built DevOpsHub
+
+An incident can be marked resolved in a chat message while the engineer investigating it still has an open task. I wanted a single record to answer three questions. Which service is affected, who owns the next action and what evidence explains the latest status?
+
+That shaped the backend around two constraints. A state change must follow a valid transition, and the history explaining that change must survive with it. The frontend can guide a responder toward the right action, but the service enforces the rule for every client.
+
 ### Trace a status change
 
 1. [IncidentController](src/main/java/com/roshan/devopshub/incident/IncidentController.java) exposes the HTTP operations for incidents.
@@ -39,6 +45,36 @@ For a local run, jump to [Getting Started](#getting-started). For the storage mo
 The application is built as a **modular monolith** using Java and Spring Boot, with PostgreSQL for persistence and React with TypeScript for the frontend.
 
 > **Project scope:** DevOpsHub is an incident management platform. It does not automatically detect production outages or repair infrastructure.
+
+## Two implementation details worth reviewing
+
+### What happens when an audit insert fails?
+
+Consider a responder moving an incident from `OPEN` to `IN_PROGRESS`. If the status update commits but the audit write fails, the activity history no longer explains the state. The integration test deliberately exercises that failure path. The key assertion is the persisted status after rollback.
+
+### Why check a session ID on every authenticated request?
+
+A second login should replace the previous session. [AuthService](src/main/java/com/roshan/devopshub/auth/AuthService.java) revokes earlier refresh tokens, and [JwtAuthenticationFilter](src/main/java/com/roshan/devopshub/security/JwtAuthenticationFilter.java) compares the access token’s `sid` claim with the user’s active session. [Migration V13](src/main/resources/db/migration/V13__enforce_single_active_session.sql) introduces session columns and revokes older refresh tokens.
+
+This makes early invalidation possible at the cost of checking current account state. See [the second-login regression test](src/test/java/com/roshan/devopshub/auth/AuthServiceTest.java).
+
+## Local walkthrough after setup
+
+Follow [Getting Started](#getting-started) and use disposable accounts with the appropriate roles.
+
+| Step | Expected behavior |
+| --- | --- |
+| Create an incident against a sample service | The incident starts in `OPEN` and has an activity record. |
+| Attempt to resolve it immediately | The service rejects the skipped investigation state. |
+| Move to `IN_PROGRESS`, add an update and resolve | The incident history explains the sequence. |
+| Reopen the resolved incident | The status returns to `IN_PROGRESS`. |
+| Sign in again from a separate browser profile | A protected request with the earlier session should fail. |
+
+For a focused check, configure the database as described below and run the following from the repository root in PowerShell.
+
+```powershell
+.\mvnw.cmd "-Dtest=IncidentServiceTest,IncidentAuditTransactionIntegrationTest,AuthServiceTest" test
+```
 
 ## Project Quality & Verification
 
