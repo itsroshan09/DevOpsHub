@@ -26,11 +26,15 @@
 
 ## Overview
 
-DevOpsHub is a full-stack engineering incident management platform built to help software teams manage technical incidents through a centralized application.
+DevOpsHub lets engineering teams report an incident, assign an owner, track investigation updates and resolve or reopen the issue. Each incident connects an affected service to the people handling it and a history of changes.
 
-In many engineering teams, incident information gets scattered across chat messages, emails, and spreadsheets. This makes it difficult to track ownership, understand investigation progress, and maintain a reliable history of important decisions.
+### Trace a status change
 
-DevOpsHub addresses this problem by providing a centralized workflow for reporting, assigning, investigating, tracking, and resolving incidents.
+1. [IncidentController](src/main/java/com/roshan/devopshub/incident/IncidentController.java) exposes the HTTP operations for incidents.
+2. [IncidentService](src/main/java/com/roshan/devopshub/incident/IncidentService.java) checks the current state. An open incident must enter `IN_PROGRESS` before resolution. Reopening a resolved incident returns it to `IN_PROGRESS`.
+3. The service records the change and its audit event in one transaction. [IncidentAuditTransactionIntegrationTest](src/test/java/com/roshan/devopshub/incident/IncidentAuditTransactionIntegrationTest.java) covers the failure case where the audit insert fails and the status change must roll back.
+
+For a local run, jump to [Getting Started](#getting-started). For the storage model, see [Database Design](#database-design).
 
 The application is built as a **modular monolith** using Java and Spring Boot, with PostgreSQL for persistence and React with TypeScript for the frontend.
 
@@ -60,19 +64,9 @@ DevOpsHub is tested through automated backend and frontend test suites. The sing
 
 **Source Code:** [https://github.com/itsroshan09/DevOpsHub](https://github.com/itsroshan09/DevOpsHub)
 
-### Demo Account
+### Demo access
 
-A dedicated read-only demo account is intended for visitors who want to explore the application without modifying data.
-
-| Field    | Value                            |
-| -------- | -------------------------------- |
-| Role     | VIEWER                           |
-| Email    | 'viewer@gmail.com' |
-| Password | 'Vieweruser@01'     |
-
-The demo credentials should belong to a dedicated account created specifically for public access. Do not publish personal account credentials or credentials that grant administrative access.
-
-**Demo session policy:** Only one active session is allowed per account. Another visitor logging in with the shared demo account may invalidate your session.
+Use a provisioned viewer account to explore the dashboard. The application permits one active session per account, so a second login can end an earlier session. For write operations, use a local development instance with test data.
 
 **Note:** The backend is hosted on Render's free tier and may take some time to respond after a period of inactivity.
 
